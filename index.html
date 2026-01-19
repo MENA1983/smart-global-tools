@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Global Tools – All-in-One Online Utilities</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Smart Global Tools is a powerful platform providing thousands of online calculators and daily utilities for everyone worldwide.">
+<meta name="robots" content="index, follow">
+
+<style>
+body{font-family:Arial;background:#f4f6f8;margin:0;padding:0}
+header{background:#111;color:#fff;padding:20px;text-align:center}
+section{padding:20px}
+.tool-box{background:#fff;padding:15px;margin:15px 0;border-radius:6px;box-shadow:0 0 5px rgba(0,0,0,.1)}
+button{padding:10px 15px;margin:5px;border:none;border-radius:4px;cursor:pointer}
+footer{background:#222;color:#ccc;text-align:center;padding:15px;margin-top:30px}
+a{color:#00c3ff;text-decoration:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Smart Global Tools</h1>
+<p>One Platform. Unlimited Smart Utilities.</p>
+</header>
+
+<section>
+<div class="tool-box">
+<h2>Welcome</h2>
+<p>This platform provides thousands of automatic tools including calculators, converters, daily utilities and smart tools for everyone worldwide.</p>
+</div>
+
+<div class="tool-box">
+<h2>Example Tool: Percentage Calculator</h2>
+<input type="number" id="num" placeholder="Number">
+<input type="number" id="per" placeholder="Percentage">
+<br><br>
+<button onclick="calc()">Calculate</button>
+<p id="result"></p>
+</div>
+
+<!-- SMART GLOBAL TOOL CORE -->
+<div class="tool-box">
+<div>👁️ Visits: <span id="visitCount">0</span></div>
+
+<button onclick="share('facebook')">Facebook</button>
+<button onclick="share('twitter')">X</button>
+<button onclick="share('whatsapp')">WhatsApp</button>
+<button onclick="share('linkedin')">LinkedIn</button>
+<button onclick="copyLink()">Copy Link</button>
+
+<p>
+🔔 Follow us:
+<a href="https://youtube.com/@minasamy3" target="_blank">YouTube</a> |
+<a href="https://www.facebook.com/share/1A5ytWy1Mb/" target="_blank">Facebook</a>
+</p>
+</div>
+
+</section>
+
+<footer>
+<p>© Smart Global Tools – All rights reserved</p>
+<p>For informational purposes only.</p>
+</footer>
+
+<script>
+function calc(){
+let n=document.getElementById("num").value;
+let p=document.getElementById("per").value;
+document.getElementById("result").innerText=(n*p/100);
+}
+
+/* Visit Counter */
+let key=location.pathname;
+let v=localStorage.getItem(key)||0;
+v++;
+localStorage.setItem(key,v);
+document.getElementById("visitCount").innerText=v;
+
+/* Share */
+function share(p){
+let u=encodeURIComponent(location.href);
+let t=encodeURIComponent(document.title);
+let l={
+facebook:`https://www.facebook.com/sharer/sharer.php?u=${u}`,
+twitter:`https://twitter.com/intent/tweet?url=${u}&text=${t}`,
+whatsapp:`https://wa.me/?text=${t}%20${u}`,
+linkedin:`https://www.linkedin.com/sharing/share-offsite/?url=${u}`
+};
+window.open(l[p],"_blank");
+}
+
+function copyLink(){
+navigator.clipboard.writeText(location.href);
+alert("Link copied!");
+}
+</script>
+
+</body>
+</html>
