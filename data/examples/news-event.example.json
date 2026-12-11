@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "event_id": "example-source-2026-12-11-001",
+  "source": {
+    "name": "Example Financial Desk",
+    "url": "https://example.com"
+  },
+  "title": "Example macroeconomic headline",
+  "summary": "Illustrative placeholder record. This is not a live news item.",
+  "canonical_url": "https://example.com/research/example-headline",
+  "published_at": "2026-12-11T10:00:00Z",
+  "ingested_at": "2026-12-11T10:05:00Z",
+  "language": "en",
+  "markets": ["macro", "forex"],
+  "instruments": ["USD"],
+  "verification_status": "verified",
+  "confidence": 0.85,
+  "tags": ["example", "placeholder"]
+}

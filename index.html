@@ -1,101 +1,41 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<title>Smart Global Tools – All-in-One Online Utilities</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Smart Global Tools is a powerful platform providing thousands of online calculators and daily utilities for everyone worldwide.">
-<meta name="robots" content="index, follow">
-
-<style>
-body{font-family:Arial;background:#f4f6f8;margin:0;padding:0}
-header{background:#111;color:#fff;padding:20px;text-align:center}
-section{padding:20px}
-.tool-box{background:#fff;padding:15px;margin:15px 0;border-radius:6px;box-shadow:0 0 5px rgba(0,0,0,.1)}
-button{padding:10px 15px;margin:5px;border:none;border-radius:4px;cursor:pointer}
-footer{background:#222;color:#ccc;text-align:center;padding:15px;margin-top:30px}
-a{color:#00c3ff;text-decoration:none}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="خلية Smart للأخبار المالية: مركز الأخبار والتحقق والتحليلات والجسر المعلوماتي لمصنع التداول.">
+  <title>خلية Smart للأخبار المالية</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--text:#edf3fb;--muted:#a9b8cc;--accent:#63d6bd}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#17304a 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.8}
+    main{width:min(1050px,92%);margin:0 auto;padding:48px 0 70px}header{padding:30px 0 24px} .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.04em}
+    h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.25;margin:.35em 0}h2{font-size:1.25rem;margin:0 0 8px}
+    p{color:var(--muted);margin:0}.lead{font-size:1.1rem;max-width:760px}
+    .notice{margin:24px 0;padding:14px 18px;border:1px solid #806a38;background:#332b19;color:#f4dfaa;border-radius:14px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
+    .card{background:linear-gradient(145deg,var(--panel),#0f1929);border:1px solid var(--line);border-radius:16px;padding:20px}
+    .tag{display:inline-block;margin-top:12px;padding:2px 10px;border-radius:30px;background:#1b3540;color:var(--accent);font-size:.82rem}
+    footer{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.9rem}
+    a{color:var(--accent)}
+  </style>
 </head>
-
 <body>
-
-<header>
-<h1>Smart Global Tools</h1>
-<p>One Platform. Unlimited Smart Utilities.</p>
-</header>
-
-<section>
-<div class="tool-box">
-<h2>Welcome</h2>
-<p>This platform provides thousands of automatic tools including calculators, converters, daily utilities and smart tools for everyone worldwide.</p>
-</div>
-
-<div class="tool-box">
-<h2>Example Tool: Percentage Calculator</h2>
-<input type="number" id="num" placeholder="Number">
-<input type="number" id="per" placeholder="Percentage">
-<br><br>
-<button onclick="calc()">Calculate</button>
-<p id="result"></p>
-</div>
-
-<!-- SMART GLOBAL TOOL CORE -->
-<div class="tool-box">
-<div>👁️ Visits: <span id="visitCount">0</span></div>
-
-<button onclick="share('facebook')">Facebook</button>
-<button onclick="share('twitter')">X</button>
-<button onclick="share('whatsapp')">WhatsApp</button>
-<button onclick="share('linkedin')">LinkedIn</button>
-<button onclick="copyLink()">Copy Link</button>
-
-<p>
-🔔 Follow us:
-<a href="https://youtube.com/@minasamy3" target="_blank">YouTube</a> |
-<a href="https://www.facebook.com/share/1A5ytWy1Mb/" target="_blank">Facebook</a>
-</p>
-</div>
-
-</section>
-
-<footer>
-<p>© Smart Global Tools – All rights reserved</p>
-<p>For informational purposes only.</p>
-</footer>
-
-<script>
-function calc(){
-let n=document.getElementById("num").value;
-let p=document.getElementById("per").value;
-document.getElementById("result").innerText=(n*p/100);
-}
-
-/* Visit Counter */
-let key=location.pathname;
-let v=localStorage.getItem(key)||0;
-v++;
-localStorage.setItem(key,v);
-document.getElementById("visitCount").innerText=v;
-
-/* Share */
-function share(p){
-let u=encodeURIComponent(location.href);
-let t=encodeURIComponent(document.title);
-let l={
-facebook:`https://www.facebook.com/sharer/sharer.php?u=${u}`,
-twitter:`https://twitter.com/intent/tweet?url=${u}&text=${t}`,
-whatsapp:`https://wa.me/?text=${t}%20${u}`,
-linkedin:`https://www.linkedin.com/sharing/share-offsite/?url=${u}`
-};
-window.open(l[p],"_blank");
-}
-
-function copyLink(){
-navigator.clipboard.writeText(location.href);
-alert("Link copied!");
-}
-</script>
-
+<main>
+  <header>
+    <div class="eyebrow">SMART FINANCIAL INTELLIGENCE</div>
+    <h1>خلية Smart للأخبار المالية</h1>
+    <p class="lead">مركز موحّد لجمع الأخبار المالية والتحقق من مصادرها، وتنظيم التحليلات، وتجهيز بيانات موثوقة للقراءة فقط داخل Mina-Trading-Lab.</p>
+  </header>
+  <div class="notice"><strong>حالة المشروع:</strong> تأسيس هندسي واختبارات عقد البيانات. لا توجد حاليًا تغذية أخبار مباشرة أو اتصالات بحسابات خارجية أو نشر آلي.</div>
+  <section class="grid" aria-label="وحدات النظام">
+    <article class="card"><h2>📰 مركز الأخبار</h2><p>استقبال الأخبار وتصنيفها حسب السوق والأصل والمصدر، مع حفظ توقيت النشر والاستلام.</p><span class="tag">مرحلة التصميم</span></article>
+    <article class="card"><h2>🔎 التحقق والمصادر</h2><p>تقييم موثوقية المصدر، حداثة الخبر، الرابط الأصلي، والتكرار قبل إتاحته للفرق.</p><span class="tag">عقد بيانات جاهز</span></article>
+    <article class="card"><h2>📊 التحليلات والتقارير</h2><p>فصل الخبر عن التحليل، وإظهار الأدلة والافتراضات ودرجة الثقة دون تحويلها تلقائيًا إلى توصية تداول.</p><span class="tag">مرحلة التصميم</span></article>
+    <article class="card"><h2>🔗 جسر Mina-Trading-Lab</h2><p>تصدير أحداث الأخبار الموثقة بصيغة ثابتة للقراءة فقط، دون أسرار أو أوامر تداول.</p><span class="tag">نموذج أولي محلي</span></article>
+    <article class="card"><h2>✍️ إدارة Blogger</h2><p>إدارة المقالات والصفحات والتنسيق بعد بناء موصل آمن ومراجعته.</p><span class="tag">لاحقًا</span></article>
+    <article class="card"><h2>📣 تنسيق النشر</h2><p>تنظيم النشر على Blogger وFacebook بعد الموافقة وإعداد صلاحيات الحسابات.</p><span class="tag">لاحقًا</span></article>
+  </section>
+  <footer>خلية Smart للأخبار المالية · نظام خاص قيد البناء · لا تداول حقيقي ولا نشر خارجي في هذه المرحلة.</footer>
+</main>
 </body>
 </html>

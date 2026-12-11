@@ -1,0 +1,9 @@
+[project]
+name = "smart-financial-news-cell"
+version = "0.1.0"
+description = "Source-aware financial news normalization and read-only bridge foundation"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.unittest]
+start-directory = "tests"
