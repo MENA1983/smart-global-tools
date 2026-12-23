@@ -1,58 +1,63 @@
-# Smart Newsroom — Implementation Roadmap
+# SMART Global Newsroom — Implementation Roadmap
 
-## Phase 0 — Safe foundation
+## Phase 0 — Safe, international foundation
 - [x] Inspect the current repository and preserve the existing news-event contract.
-- [x] Keep the Smart repository free of credentials and broker execution.
-- [ ] Complete responsive Arabic newsroom UI and accessibility review.
-- [ ] Add automated HTML and link checks where practical.
+- [x] Keep the public repository free of credentials and broker execution.
+- [x] Build an English-first responsive landing page with Arabic language switching and RTL/LTR direction.
+- [ ] Add automated HTML, accessibility and link checks.
+- [ ] Define stable locale identifiers and translation ownership before adding more languages.
 
-## Phase 1 — Website and Facebook connection
-1. Confirm the final public brand name, page identity, logo, and domain strategy.
-2. Choose the deployment target only after checking free-tier limits, sleep behavior, persistence, and no-card requirements.
-3. Deploy a preview first; do not switch the public domain until owner approval.
-4. Confirm the exact Facebook Page and that the owner has admin/task access.
-5. Use Meta's official OAuth flow and least-privilege permissions. Never collect passwords or tokens in chat or commit them to this public repository.
-6. Start with read-only page/account diagnostics. Enable draft preparation next. Publishing stays disabled until a separate explicit approval.
-7. Record token expiry, granted scopes, last successful sync, API errors, and revocation state without logging secrets.
+## Phase 1 — Global website and identity
+1. Confirm the final public brand name, page identity, logo and domain strategy. The current SMART label is a working identity, not a trademark clearance.
+2. Define the initial supported locales. English is the default; Arabic is the first additional locale.
+3. Implement locale-aware routes, metadata, canonical URLs and search indexing without duplicate-content traps.
+4. Store all timestamps in UTC; render them in the reader's selected locale/time zone.
+5. Format currencies, numbers and dates using locale-aware rules while preserving original source values and units.
+6. Choose hosting only after checking free-tier limits, sleep behavior, persistence and no-card requirements.
+7. Deploy a preview first; do not switch a public domain until owner approval.
 
 ## Phase 2 — News source intake
-- Build a source registry with owner, official URL, source type, coverage, language, update cadence, terms, and status.
-- Start with at least two official sources from different institutions, then add independent sources for corroboration.
+- Build a source registry with owner, canonical URL, source type, coverage, original language, terms, update cadence and status.
+- Start with official primary sources from multiple institutions; add independent sources for corroboration.
 - Prefer official RSS/API endpoints and original releases. Aggregators are discovery-only unless independently verified.
 - Store raw source metadata separately from normalized events.
-- Add retry/backoff, rate limits, deduplication, stale-item detection, and source health monitoring.
+- Add retry/backoff, rate limits, deduplication, stale-item detection and source health monitoring.
 
 ## Phase 3 — Verification and editorial workflow
-- Verify URLs, timestamps, issuer identity, and primary-source evidence.
+- Verify source identity, canonical URLs, timestamps, issuer identity and primary evidence.
 - Detect duplicate stories and contradictory values across sources.
-- Keep article text, AI summary, analysis, and editorial copy as separate records.
+- Keep original source text, translated text, AI summary, analysis and editorial copy as separate records.
 - Require human review for material financial claims and every public post.
-- Show corrections and update history.
+- Maintain corrections, translation versions and update history.
+- Preserve the original language and link for every translated item.
 
-## Phase 4 — Multi-model AI analysis
-- Use at least two replaceable model adapters.
-- Compare summaries and extracted claims against the same source packet.
-- Require source citations for each factual claim and flag disagreements for review.
-- Treat model output as an assistant artifact, never as source-of-truth.
-- Confirm free access, rate limits, data handling, and no mandatory billing before enabling any provider.
+## Phase 4 — Multi-model AI and localization
+- Use replaceable model adapters; do not hard-code a single provider.
+- Compare extracted claims and summaries against the same source packet.
+- Require source references for factual claims and flag disagreements for review.
+- Translation must preserve names, tickers, units, legal qualifiers and uncertainty; route ambiguous output to a human editor.
+- Confirm free access, rate limits, data handling and no mandatory billing before enabling any provider.
 
 ## Phase 5 — Distribution
 - Facebook Page connector first, then Blogger.
 - Use separate credentials and isolated deployment secrets outside this public repository.
-- Support draft, preview, approval, publish, and audit-log states.
+- Support draft, preview, approval, publish and audit-log states.
 - Add idempotency keys to prevent duplicate posts.
+- Keep publishing disabled until explicit owner approval.
 - Provide a kill switch and disable a failing connector without stopping news intake.
 
 ## Phase 6 — Project operations manager
-- Maintain per-project health snapshots: CI, latest commit, open PRs, workflow failures, dependencies, connector status, and known risks.
+- Maintain per-project health snapshots: CI, latest commit, open PRs, workflow failures, dependencies, connector status and known risks.
 - Classify incidents by severity and affected subsystem.
 - Propose fixes with evidence and tests; create isolated branches/PRs.
-- Never merge, publish, spend money, alter secrets, or execute financial actions without the owner's explicit authorization.
+- Never merge, publish, spend money, alter secrets or execute financial actions without explicit owner authorization.
 
 ## First acceptance criteria
-- The website clearly distinguishes live content from placeholders.
+- English is the default; Arabic switching correctly updates content and RTL/LTR direction.
+- The site clearly distinguishes live content from placeholders.
 - No fabricated or unverified market headlines are displayed.
 - Existing contract tests continue to pass.
-- Public repository contains no credentials or personal account data.
-- Facebook connection is verified read-only before any publishing permission is enabled.
+- Public repository contains no credentials or private account data.
+- Dates, times, numbers and currencies retain source values and render appropriately by locale.
+- Facebook is verified read-only before any publishing permission is enabled.
 - A failed connector can be disabled independently and produces an actionable alert.
