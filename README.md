@@ -1,53 +1,69 @@
-# سمارت | مركز الأخبار المالية والاقتصادية
+# SMART — Global Financial & Economic News
 
-**Smart Financial News** هو مركز عربي لجمع الأخبار المالية والاقتصادية العالمية، والتحقق منها، وتنظيم التحليلات والمحتوى التحريري، مع قابلية التوسع إلى موقع إخباري وقنوات توزيع متعددة.
+**SMART** is a global financial and economic newsroom foundation designed for readers across markets and regions. English is the default product and publishing language; Arabic is supported, and the architecture is intended to accommodate additional languages.
 
-> **الحالة الحالية:** الأساس الهندسي وعقد البيانات موجودان. واجهة الموقع الأولية قيد التطوير في هذا الفرع. لم يتم بعد تفعيل جمع الأخبار الحي أو ربط Facebook/Blogger أو نشر الموقع للعامة.
+> **Current status:** The repository contains the news-event data contract, baseline validation, a read-only export bridge, CI tests, and an English-first bilingual landing page. Live news intake, editorial CMS, Facebook/Blogger connections, and public deployment are not yet operational.
 
-## نطاق التغطية
-- الاقتصاد العالمي والمؤشرات الكلية والبنوك المركزية.
-- الأسهم والشركات والإفصاحات والنتائج المالية.
-- العملات الأجنبية والفوركس.
-- الأصول الرقمية والمنصات والتنظيمات.
-- الذهب والمعادن والطاقة والسلع.
-- البنوك والتمويل والتكنولوجيا المالية.
-- الاقتصاد المصري والعربي والأسواق الإقليمية.
+## Global editorial scope
 
-## المعمارية المستهدفة
-1. **Website & Editorial CMS:** واجهة عربية متجاوبة، صفحات أقسام، صفحات أخبار، بحث وأرشيف.
-2. **Source Registry:** سجل المصادر الرسمية والمستقلة وسياسات الثقة والتغطية.
-3. **News Intake:** موصلات مستقلة قابلة للاستبدال لجلب RSS وواجهات API الرسمية.
-4. **Normalization & Deduplication:** توحيد الحقول والروابط والتوقيتات وإزالة التكرار.
-5. **Verification:** حفظ المصدر الأصلي، حداثة الخبر، الأدلة والتعارضات وحالة المراجعة.
-6. **AI Research:** استخدام أكثر من نموذج للمقارنة والتلخيص واكتشاف التناقض؛ لا يُعامل أي نموذج كمصدر حقيقة.
-7. **Editorial Workflow:** مراجعة بشرية واعتماد قبل النشر.
-8. **Facebook Distribution:** موصل منفصل بصلاحيات Meta الرسمية وبعد موافقة مالك الصفحة.
-9. **Blogger Distribution:** مرحلة لاحقة عبر OAuth وBlogger API.
-10. **Read-only Trading Bridge:** تصدير الأخبار والتحليلات المعتمدة إلى Mina-Trading-Lab دون أوامر تداول أو أسرار وسيط.
+- Global macroeconomics, inflation, rates, central banks and public policy.
+- Equities, listed companies, earnings, filings, mergers and corporate developments.
+- FX, currencies and monetary policy.
+- Digital assets, crypto markets, exchanges and regulation.
+- Gold, precious and industrial metals.
+- Energy, oil, gas, power and agricultural commodities.
+- Banking, credit, payments, fintech and financial infrastructure.
+- Regional coverage across the Americas, Europe, Middle East, Africa and Asia-Pacific.
 
-## قواعد لا تتغير
-- المستودع عام: لا تضع فيه أي مفاتيح أو رموز OAuth أو بيانات حسابات خاصة.
-- لا نشر خارجي قبل مراجعة الموصل وموافقة صريحة على النشر.
-- لا تداول حي ولا أوامر شراء/بيع ولا بيانات وسيط في Smart.
-- كل خبر يحتفظ بالمصدر الأصلي والرابط ووقت النشر والاستلام.
-- الذكاء الاصطناعي يساعد في التحليل ولا يستبدل المصدر أو المراجعة البشرية.
-- لا خدمة مدفوعة أو استضافة برسوم إلزامية دون موافقة مستقلة.
-- لا يتم دمج تغييرات هذا الفرع إلى main إلا بعد مراجعة PR والاختبارات.
+## International product requirements
 
-## تشغيل الاختبارات
-يتطلب Python 3.11 أو أحدث:
+- English-first interface and publishing defaults; Arabic is available with RTL layout.
+- Locale-aware dates, time zones, number formats and currencies.
+- Store original source language and canonical source URL for every item.
+- Translation is a derived editorial asset, never a replacement for the original source.
+- Keep region, country, market, instrument and topic metadata separate.
+- Build locale-aware metadata and SEO without generating duplicate or misleading pages.
+- Add further languages only with a reviewed translation and localization workflow.
+
+## Target architecture
+
+1. **Website & Editorial CMS:** responsive global newsroom, market/topic pages, story pages, search and archive.
+2. **Source Registry:** official and independent sources, provenance, coverage, language and trust metadata.
+3. **News Intake:** replaceable RSS and official API connectors.
+4. **Normalization & Deduplication:** canonical URLs, timestamps, locale metadata and duplicate detection.
+5. **Verification:** primary-source evidence, corroboration, contradictions, freshness and review state.
+6. **AI Research:** replaceable model adapters for research and translation; AI is not a source of truth.
+7. **Editorial Workflow:** human review, corrections, version history and explicit approval.
+8. **Distribution:** Facebook first, Blogger later, each isolated behind official OAuth and least-privilege permissions.
+9. **Read-only Trading Bridge:** approved news and analysis may be exported to Mina-Trading-Lab; no broker secrets or order execution.
+
+## Non-negotiable boundaries
+
+- This is a public repository: never commit API keys, OAuth tokens, passwords or private account data.
+- No external publishing before connector review and explicit owner approval.
+- No trading, order placement, deposits, withdrawals or broker connectivity in SMART.
+- Every factual story must retain its original source, canonical URL and relevant timestamps.
+- AI-generated summaries and translations require source checks and editorial review.
+- No mandatory paid service or hosting commitment without separate approval.
+- Changes remain on feature branches until the owner reviews and approves the pull request.
+
+## Run tests
+
+Requires Python 3.11 or newer:
 
 ```bash
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-## وثائق المشروع
+## Project documentation
+
 - [Architecture](docs/architecture.md)
 - [News Data Contract](docs/news-data-contract.md)
 - [Security & Boundaries](docs/security-and-boundaries.md)
 - [Implementation Roadmap](docs/implementation-roadmap.md)
 
-## الوضع المنفذ مقابل المخطط
-**منفذ:** صفحة تعريفية سابقة، عقد بيانات الخبر v1، التحقق الأساسي، جسر تصدير قراءة فقط، واختبارات CI.
+## Implemented vs. planned
 
-**غير منفذ بعد:** مجمع أخبار حي، قاعدة بيانات، API، جدولة، محرك بحث، لوحة تحرير، موصل Facebook، موصل Blogger، تعدد نماذج AI، والاستضافة العامة.
+**Implemented:** news-event v1 contract, baseline validation, read-only export bridge, CI unit tests, and a static bilingual landing page with English as the default.
+
+**Not implemented yet:** live source connectors, database, API, scheduler, search, editorial CMS, multi-model AI orchestration, Facebook connector, Blogger connector, public hosting and live publishing.
