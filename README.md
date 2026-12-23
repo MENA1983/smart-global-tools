@@ -1,55 +1,76 @@
-# خلية Smart للأخبار المالية
+# SMART — Global Financial & Economic News
 
-**Smart Financial News Cell** هي مركز الأخبار والبيانات والتحليلات المالية، والذراع المعلوماتي المتصل بمشروع **Mina-Trading-Lab**.
+**SMART** is a global financial and economic newsroom foundation designed for readers across markets and regions. English is the default product and publishing language; Arabic is supported, and the architecture is intended to accommodate additional languages.
 
-> هذه النسخة هي أساس هندسي أولي. لا يوجد حتى الآن جمع أخبار حي، أو اتصال بـBlogger/Facebook، أو خدمة API منشورة، أو تنفيذ صفقات.
+> **Current status:** The repository contains the news-event data contract, baseline validation, a read-only export bridge, CI tests, an English-first bilingual landing page, and initial read-only Blogger/Meta Page API clients. No live account is connected yet.
 
-## الهدف
+## Global editorial scope
 
-1. استقبال الأخبار من مصادر موثقة بعد إضافة موصلات معتمدة لاحقًا.
-2. توحيد الأخبار في عقد بيانات ثابت وقابل للاختبار.
-3. التحقق من المصدر والتوقيت والرابط والتكرار وحالة المراجعة.
-4. تجهيز تغذية بيانات للقراءة فقط إلى Mina-Trading-Lab.
-5. فصل التحليل عن الخبر الخام، وفصل الاثنين عن أي قرار تداول.
-6. بناء وحدات مستقلة لإدارة Blogger والنشر والتحليلات ومتابعة Paper Trading.
+- Global macroeconomics, inflation, rates, central banks and public policy.
+- Equities, listed companies, earnings, filings, mergers and corporate developments.
+- FX, currencies and monetary policy.
+- Digital assets, crypto markets, exchanges and regulation.
+- Gold, precious and industrial metals.
+- Energy, oil, gas, power and agricultural commodities.
+- Banking, credit, payments, fintech and financial infrastructure.
+- Regional coverage across the Americas, Europe, Middle East, Africa and Asia-Pacific.
 
-## الهيكل الحالي
+## International product requirements
 
-- `index.html`: صفحة تعريفية عربية للمشروع.
-- `src/smart_news/`: منطق التحقق وتصدير الأخبار.
-- `schemas/news-event.schema.json`: عقد بيانات الخبر.
-- `docs/architecture.md`: حدود الوحدات والتدفق.
-- `docs/news-data-contract.md`: مواصفات الجسر.
-- `docs/security-and-boundaries.md`: ضوابط الأمان والصلاحيات.
-- `tests/`: اختبارات محلية باستخدام مكتبات Python القياسية.
-- `.github/workflows/quality.yml`: اختبارات CI بدون أسرار أو خدمات خارجية.
+- English-first interface and publishing defaults; Arabic is available with RTL layout.
+- Locale-aware dates, time zones, number formats and currencies.
+- Store original source language and canonical source URL for every item.
+- Translation is a derived editorial asset, never a replacement for the original source.
+- Keep region, country, market, instrument and topic metadata separate.
+- Build locale-aware metadata and SEO without generating duplicate or misleading pages.
+- Add further languages only with a reviewed translation and localization workflow.
 
-## تشغيل الاختبارات
+## Platform integrations
 
-يتطلب Python 3.11 أو أحدث:
+- **Blogger:** initial read-only client for listing blogs and posts authorized to the connected Google account.
+- **Facebook Pages:** initial read-only client for listing Pages and available Page tasks.
+- Draft creation and live publishing are not enabled in this phase.
+- Tokens are supplied at runtime and must never be committed to this public repository.
+- See [Platform Connection Setup](docs/platform-connection-setup.md).
 
-```bash
-python -m unittest discover -s tests -v
-```
+## Target architecture
 
-لا تحتاج الاختبارات إلى مفاتيح API أو خدمات مدفوعة.
+1. **Website & Editorial CMS:** responsive global newsroom, market/topic pages, story pages, search and archive.
+2. **Source Registry:** official and independent sources, provenance, coverage, language and trust metadata.
+3. **News Intake:** replaceable RSS and official API connectors.
+4. **Normalization & Deduplication:** canonical URLs, timestamps, locale metadata and duplicate detection.
+5. **Verification:** primary-source evidence, corroboration, contradictions, freshness and review state.
+6. **AI Research:** replaceable model adapters for research and translation; AI is not a source of truth.
+7. **Editorial Workflow:** human review, corrections, version history and explicit approval.
+8. **Distribution:** Blogger and Facebook connectors, initially read-only and later draft-first, with separate authorization gates.
+9. **Read-only Trading Bridge:** approved news and analysis may be exported to Mina-Trading-Lab; no broker secrets or order execution.
 
-## حدود النسخة الأولى
+## Non-negotiable boundaries
 
-- لا تداول حقيقي؛ ولا أوامر شراء أو بيع.
-- الجسر يصدّر أخبارًا موثقة للقراءة فقط.
-- لا تخزين لأسرار أو مفاتيح داخل المستودع.
-- لا اتصال خارجي أو نشر تلقائي قبل إعداد موصلات آمنة ومراجعتها والموافقة عليها.
-- لا تُعامل الأخبار أو درجة الثقة على أنها توصية استثمارية.
+- This is a public repository: never commit API keys, OAuth tokens, passwords or private account data.
+- No external publishing before connector review and explicit owner approval.
+- No trading, order placement, deposits, withdrawals or broker connectivity in SMART.
+- Every factual story must retain its original source, canonical URL and relevant timestamps.
+- AI-generated summaries and translations require source checks and editorial review.
+- No mandatory paid service or hosting commitment without separate approval.
+- Changes remain on feature branches until the owner reviews and approves the pull request.
 
-## مراحل البناء المقترحة
+## Run tests
 
-1. تثبيت عقد البيانات والاختبارات (هذه المرحلة).
-2. بناء مستورد أخبار قابل للتبديل مع سجل مصادر وتدقيق.
-3. إضافة إزالة التكرار والتحقق من حداثة الخبر.
-4. إضافة طبقة التحليل والتقارير مع مراجع واضحة للمصادر.
-5. بناء جسر قراءة فقط إلى Mina-Trading-Lab.
-6. إضافة إدارة Blogger ثم منسق Facebook/Blogger بعد إعداد الصلاحيات.
-7. إضافة سجل Paper Trading وتقاريره دون تفعيل تداول حقيقي.
+Requires Python 3.11 or newer:
 
-راجع [معمارية النظام](docs/architecture.md) و[عقد البيانات](docs/news-data-contract.md).
+    PYTHONPATH=src python -m unittest discover -s tests -v
+
+## Project documentation
+
+- [Architecture](docs/architecture.md)
+- [News Data Contract](docs/news-data-contract.md)
+- [Security & Boundaries](docs/security-and-boundaries.md)
+- [Implementation Roadmap](docs/implementation-roadmap.md)
+- [Platform Connection Setup](docs/platform-connection-setup.md)
+
+## Implemented vs. planned
+
+**Implemented:** news-event v1 contract, baseline validation, read-only export bridge, CI unit tests, English-first bilingual landing page, read-only Blogger/Meta API client scaffolding, and fail-closed publication authorization checks.
+
+**Not implemented yet:** OAuth authorization/callback server, secure persistent token vault, live account connection, database, API, scheduler, editorial CMS, multi-model AI orchestration, Blogger draft creation, Facebook publishing, public hosting and live publishing.

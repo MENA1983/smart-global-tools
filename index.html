@@ -1,41 +1,93 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="خلية Smart للأخبار المالية: مركز الأخبار والتحقق والتحليلات والجسر المعلوماتي لمصنع التداول.">
-  <title>خلية Smart للأخبار المالية</title>
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="SMART — independent global financial and economic news, market coverage and source-led analysis.">
+  <meta property="og:title" content="SMART | Global Financial & Economic News">
+  <meta property="og:description" content="Global market coverage built around original sources, transparent verification and clear separation of news and analysis.">
+  <title>SMART | Global Financial & Economic News</title>
   <style>
-    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--text:#edf3fb;--muted:#a9b8cc;--accent:#63d6bd}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0,#17304a 0,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,Tahoma,Arial,sans-serif;line-height:1.8}
-    main{width:min(1050px,92%);margin:0 auto;padding:48px 0 70px}header{padding:30px 0 24px} .eyebrow{color:var(--accent);font-weight:700;letter-spacing:.04em}
-    h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.25;margin:.35em 0}h2{font-size:1.25rem;margin:0 0 8px}
-    p{color:var(--muted);margin:0}.lead{font-size:1.1rem;max-width:760px}
-    .notice{margin:24px 0;padding:14px 18px;border:1px solid #806a38;background:#332b19;color:#f4dfaa;border-radius:14px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:24px}
-    .card{background:linear-gradient(145deg,var(--panel),#0f1929);border:1px solid var(--line);border-radius:16px;padding:20px}
-    .tag{display:inline-block;margin-top:12px;padding:2px 10px;border-radius:30px;background:#1b3540;color:var(--accent);font-size:.82rem}
-    footer{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.9rem}
-    a{color:var(--accent)}
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#293a52;--text:#f1f5fb;--muted:#aab8ca;--accent:#63d6bd;--gold:#e7bd70;--max:1160px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.7}
+    a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .wrap{width:min(var(--max),92%);margin:auto}.topline{height:4px;background:linear-gradient(90deg,var(--accent),#4b8ca5,var(--gold))}
+    .header{border-bottom:1px solid var(--line);background:#0d1625}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:850;font-size:1.12rem;letter-spacing:.04em}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--accent);color:#08201d;font-weight:950}.brand small{display:block;color:var(--muted);font-size:.68rem;font-weight:500;letter-spacing:.02em;line-height:1.25}
+    .nav-right{display:flex;align-items:center;gap:22px}.navlinks{display:flex;gap:22px;color:var(--muted);font-size:.91rem}.navlinks a:hover{color:var(--accent)}
+    .lang{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#142238;color:var(--text);font:inherit;font-weight:700;cursor:pointer}
+    .hero{padding:70px 0 45px;background:radial-gradient(ellipse at 15% 5%,#1a3a4a 0,transparent 42%),radial-gradient(ellipse at 90% 30%,#26304b 0,transparent 35%)}
+    .eyebrow{color:var(--accent);font-weight:800;font-size:.82rem;letter-spacing:.13em;text-transform:uppercase}h1{font-size:clamp(2.3rem,6vw,4.35rem);line-height:1.12;margin:14px 0 18px;max-width:850px;letter-spacing:-.035em}
+    .hero p{color:var(--muted);font-size:1.1rem;max-width:760px;margin:0}.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:27px}
+    .pill{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;border-radius:999px;border:1px solid var(--line);font-weight:750}.pill.primary{background:var(--accent);border-color:var(--accent);color:#08201d}
+    .status{margin:25px 0 0;padding:14px 17px;border:1px solid #6d5932;background:#2b251a;color:#f3dfb4;border-radius:13px;font-size:.92rem}
+    .section{padding:39px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:19px}h2{font-size:1.55rem;margin:0}.section-head p{color:var(--muted);margin:4px 0 0}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tile,.panel{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:17px;padding:19px}
+    .tile{min-height:145px;transition:transform .18s,border-color .18s}.tile:hover{transform:translateY(-3px);border-color:#4a7180}.tile .icon{font-size:1.5rem}.tile h3{font-size:1.02rem;margin:8px 0 3px}.tile p,.panel p{color:var(--muted);font-size:.9rem;margin:0}
+    .columns{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.panel h3{margin:0 0 10px;font-size:1.15rem}.steps{display:grid;gap:12px;margin-top:14px}.step{display:flex;gap:12px;align-items:flex-start}
+    .num{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1d3b43;color:var(--accent);font-weight:850}.step strong{display:block}.step span{color:var(--muted);font-size:.89rem}
+    .empty{padding:24px;border:1px dashed #40516a;border-radius:14px;color:var(--muted);text-align:center;background:#0e1928}.empty strong{display:block;color:var(--text);margin-bottom:5px}
+    .trust{border-inline-start:3px solid var(--accent);padding:4px 16px;color:var(--muted)}footer{margin-top:28px;border-top:1px solid var(--line);padding:26px 0 38px;color:var(--muted);font-size:.86rem}
+    .footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+    [dir="rtl"] body{font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}[dir="rtl"] .eyebrow{letter-spacing:0}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}
+    @media(max-width:620px){.nav{align-items:flex-start;padding:14px 0;flex-direction:column}.nav-right{width:100%;justify-content:space-between;gap:12px}.navlinks{gap:13px;flex-wrap:wrap;font-size:.84rem}.hero{padding:48px 0 32px}.section{padding:29px 0}}
+    @media(max-width:390px){.grid{grid-template-columns:1fr}.navlinks{gap:9px}}
   </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="eyebrow">SMART FINANCIAL INTELLIGENCE</div>
-    <h1>خلية Smart للأخبار المالية</h1>
-    <p class="lead">مركز موحّد لجمع الأخبار المالية والتحقق من مصادرها، وتنظيم التحليلات، وتجهيز بيانات موثوقة للقراءة فقط داخل Mina-Trading-Lab.</p>
-  </header>
-  <div class="notice"><strong>حالة المشروع:</strong> تأسيس هندسي واختبارات عقد البيانات. لا توجد حاليًا تغذية أخبار مباشرة أو اتصالات بحسابات خارجية أو نشر آلي.</div>
-  <section class="grid" aria-label="وحدات النظام">
-    <article class="card"><h2>📰 مركز الأخبار</h2><p>استقبال الأخبار وتصنيفها حسب السوق والأصل والمصدر، مع حفظ توقيت النشر والاستلام.</p><span class="tag">مرحلة التصميم</span></article>
-    <article class="card"><h2>🔎 التحقق والمصادر</h2><p>تقييم موثوقية المصدر، حداثة الخبر، الرابط الأصلي، والتكرار قبل إتاحته للفرق.</p><span class="tag">عقد بيانات جاهز</span></article>
-    <article class="card"><h2>📊 التحليلات والتقارير</h2><p>فصل الخبر عن التحليل، وإظهار الأدلة والافتراضات ودرجة الثقة دون تحويلها تلقائيًا إلى توصية تداول.</p><span class="tag">مرحلة التصميم</span></article>
-    <article class="card"><h2>🔗 جسر Mina-Trading-Lab</h2><p>تصدير أحداث الأخبار الموثقة بصيغة ثابتة للقراءة فقط، دون أسرار أو أوامر تداول.</p><span class="tag">نموذج أولي محلي</span></article>
-    <article class="card"><h2>✍️ إدارة Blogger</h2><p>إدارة المقالات والصفحات والتنسيق بعد بناء موصل آمن ومراجعته.</p><span class="tag">لاحقًا</span></article>
-    <article class="card"><h2>📣 تنسيق النشر</h2><p>تنظيم النشر على Blogger وFacebook بعد الموافقة وإعداد صلاحيات الحسابات.</p><span class="tag">لاحقًا</span></article>
-  </section>
-  <footer>خلية Smart للأخبار المالية · نظام خاص قيد البناء · لا تداول حقيقي ولا نشر خارجي في هذه المرحلة.</footer>
+<div class="topline"></div>
+<header class="header"><div class="wrap nav">
+  <a class="brand" href="#home" aria-label="SMART home"><span class="brand-mark">S</span><span>SMART<small data-i18n="brandTag">GLOBAL MARKETS</small></span></a>
+  <div class="nav-right">
+    <nav class="navlinks" aria-label="Primary navigation"><a href="#markets" data-i18n="navMarkets">Markets</a><a href="#method" data-i18n="navMethod">Our Standards</a><a href="#about" data-i18n="navAbout">About</a></nav>
+    <button class="lang" id="languageToggle" type="button" aria-label="Switch language">العربية</button>
+  </div>
+</div></header>
+<main id="home">
+<section class="hero"><div class="wrap">
+  <div class="eyebrow" data-i18n="eyebrow">GLOBAL FINANCIAL & ECONOMIC NEWS</div>
+  <h1 data-i18n="headline">Clarity for a changing world economy.</h1>
+  <p data-i18n="intro">Independent coverage of global markets, economic policy, companies, currencies, digital assets and commodities — grounded in original sources and transparent verification.</p>
+  <div class="hero-actions"><a class="pill primary" href="#markets" data-i18n="explore">Explore coverage</a><a class="pill" href="#method" data-i18n="verification">How we verify</a></div>
+  <div class="status"><strong data-i18n="phaseLabel">BUILD STATUS:</strong> <span data-i18n="phaseText">The newsroom foundation is under development. Live news feeds and Facebook publishing are not connected. No sample headlines are presented as real news.</span></div>
+</div></section>
+<section class="section wrap" id="markets"><div class="section-head"><div><h2 data-i18n="coverageTitle">Global coverage</h2><p data-i18n="coverageSub">A scalable editorial scope across regions, sectors and asset classes.</p></div></div>
+<div class="grid">
+  <a class="tile" href="#latest"><span class="icon">🌍</span><h3 data-i18n="macroTitle">Global economy</h3><p data-i18n="macroText">Growth, inflation, interest rates, central banks and macro indicators.</p></a>
+  <a class="tile" href="#latest"><span class="icon">📈</span><h3 data-i18n="equityTitle">Equities & companies</h3><p data-i18n="equityText">Stock markets, corporate results, filings, deals and leadership.</p></a>
+  <a class="tile" href="#latest"><span class="icon">💱</span><h3 data-i18n="fxTitle">Currencies & FX</h3><p data-i18n="fxText">Foreign exchange, major currencies and monetary policy.</p></a>
+  <a class="tile" href="#latest"><span class="icon">₿</span><h3 data-i18n="digitalTitle">Digital assets</h3><p data-i18n="digitalText">Crypto markets, regulation, exchanges and blockchain technology.</p></a>
+  <a class="tile" href="#latest"><span class="icon">🪙</span><h3 data-i18n="metalsTitle">Gold & metals</h3><p data-i18n="metalsText">Precious and industrial metals, supply and demand.</p></a>
+  <a class="tile" href="#latest"><span class="icon">⚡</span><h3 data-i18n="energyTitle">Energy & commodities</h3><p data-i18n="energyText">Oil, gas, power, agriculture and global supply chains.</p></a>
+  <a class="tile" href="#latest"><span class="icon">🏦</span><h3 data-i18n="bankingTitle">Banking & fintech</h3><p data-i18n="bankingText">Banks, credit, payments, financial services and innovation.</p></a>
+  <a class="tile" href="#latest"><span class="icon">🗺️</span><h3 data-i18n="regionsTitle">Regional markets</h3><p data-i18n="regionsText">Americas, Europe, Middle East, Africa and Asia-Pacific.</p></a>
+</div></section>
+<section class="section wrap" id="latest"><div class="section-head"><div><h2 data-i18n="latestTitle">Latest stories</h2><p data-i18n="latestSub">Verified reporting will appear here once source intake and editorial review are operational.</p></div></div>
+<div class="empty"><strong data-i18n="emptyTitle">News sources are not connected yet</strong><span data-i18n="emptyText">We will not display invented headlines or unverified market figures. Official-source intake and verification come first.</span></div></section>
+<section class="section wrap" id="method"><div class="columns">
+<div class="panel"><h3 data-i18n="workflowTitle">From source to publication</h3><div class="steps">
+  <div class="step"><div class="num">1</div><div><strong data-i18n="step1Title">Source provenance</strong><span data-i18n="step1Text">Identify the original publisher, source type and canonical URL.</span></div></div>
+  <div class="step"><div class="num">2</div><div><strong data-i18n="step2Title">Intake & normalization</strong><span data-i18n="step2Text">Preserve timestamps, language, region and market; detect duplicates.</span></div></div>
+  <div class="step"><div class="num">3</div><div><strong data-i18n="step3Title">Verification</strong><span data-i18n="step3Text">Check claims against primary records and independent corroborating sources.</span></div></div>
+  <div class="step"><div class="num">4</div><div><strong data-i18n="step4Title">Editorial review</strong><span data-i18n="step4Text">Separate reporting from opinion and analysis; approve before distribution.</span></div></div>
+</div></div>
+<div class="panel" id="about"><h3 data-i18n="aboutTitle">About SMART</h3><p data-i18n="aboutText">SMART is being built as a global financial and economic newsroom for readers across markets and regions. English is the default publishing language; Arabic is supported, with the architecture designed for additional languages.</p><div style="height:16px"></div><div class="trust" data-i18n="trustText">No fabricated headlines or prices. AI output is not treated as evidence. Published facts must retain traceable sources and timestamps.</div></div>
+</div></section>
 </main>
-</body>
-</html>
+<footer><div class="wrap footer-row"><span data-i18n="footerBrand">SMART · Global Financial & Economic News</span><span data-i18n="footerStatus">Foundation stage · Live content is not enabled</span></div></footer>
+<script>
+(function(){
+  const copy={
+    en:{brandTag:"GLOBAL MARKETS",navMarkets:"Markets",navMethod:"Our Standards",navAbout:"About",eyebrow:"GLOBAL FINANCIAL & ECONOMIC NEWS",headline:"Clarity for a changing world economy.",intro:"Independent coverage of global markets, economic policy, companies, currencies, digital assets and commodities — grounded in original sources and transparent verification.",explore:"Explore coverage",verification:"How we verify",phaseLabel:"BUILD STATUS:",phaseText:"The newsroom foundation is under development. Live news feeds and Facebook publishing are not connected. No sample headlines are presented as real news.",coverageTitle:"Global coverage",coverageSub:"A scalable editorial scope across regions, sectors and asset classes.",macroTitle:"Global economy",macroText:"Growth, inflation, interest rates, central banks and macro indicators.",equityTitle:"Equities & companies",equityText:"Stock markets, corporate results, filings, deals and leadership.",fxTitle:"Currencies & FX",fxText:"Foreign exchange, major currencies and monetary policy.",digitalTitle:"Digital assets",digitalText:"Crypto markets, regulation, exchanges and blockchain technology.",metalsTitle:"Gold & metals",metalsText:"Precious and industrial metals, supply and demand.",energyTitle:"Energy & commodities",energyText:"Oil, gas, power, agriculture and global supply chains.",bankingTitle:"Banking & fintech",bankingText:"Banks, credit, payments, financial services and innovation.",regionsTitle:"Regional markets",regionsText:"Americas, Europe, Middle East, Africa and Asia-Pacific.",latestTitle:"Latest stories",latestSub:"Verified reporting will appear here once source intake and editorial review are operational.",emptyTitle:"News sources are not connected yet",emptyText:"We will not display invented headlines or unverified market figures. Official-source intake and verification come first.",workflowTitle:"From source to publication",step1Title:"Source provenance",step1Text:"Identify the original publisher, source type and canonical URL.",step2Title:"Intake & normalization",step2Text:"Preserve timestamps, language, region and market; detect duplicates.",step3Title:"Verification",step3Text:"Check claims against primary records and independent corroborating sources.",step4Title:"Editorial review",step4Text:"Separate reporting from opinion and analysis; approve before distribution.",aboutTitle:"About SMART",aboutText:"SMART is being built as a global financial and economic newsroom for readers across markets and regions. English is the default publishing language; Arabic is supported, with the architecture designed for additional languages.",trustText:"No fabricated headlines or prices. AI output is not treated as evidence. Published facts must retain traceable sources and timestamps.",footerBrand:"SMART · Global Financial & Economic News",footerStatus:"Foundation stage · Live content is not enabled"},
+    ar:{brandTag:"الأسواق العالمية",navMarkets:"الأسواق",navMethod:"معاييرنا",navAbout:"عن المنصة",eyebrow:"أخبار مالية واقتصادية عالمية",headline:"رؤية أوضح لاقتصاد عالمي متغير.",intro:"تغطية مستقلة للأسواق العالمية والسياسات الاقتصادية والشركات والعملات والأصول الرقمية والسلع، اعتمادًا على المصادر الأصلية والتحقق الشفاف.",explore:"استكشف التغطية",verification:"كيف نتحقق؟",phaseLabel:"حالة البناء:",phaseText:"الأساس التحريري قيد التطوير. لم يتم ربط الأخبار المباشرة أو النشر على Facebook. لن نعرض عناوين تجريبية باعتبارها أخبارًا حقيقية.",coverageTitle:"تغطية عالمية",coverageSub:"نطاق تحريري قابل للتوسع عبر المناطق والقطاعات وفئات الأصول.",macroTitle:"الاقتصاد العالمي",macroText:"النمو والتضخم وأسعار الفائدة والبنوك المركزية والمؤشرات الاقتصادية.",equityTitle:"الأسهم والشركات",equityText:"البورصات والنتائج المالية والإفصاحات والصفقات والإدارة.",fxTitle:"العملات والفوركس",fxText:"سوق الصرف والعملات الرئيسية والسياسات النقدية.",digitalTitle:"الأصول الرقمية",digitalText:"أسواق العملات الرقمية والتنظيم والمنصات وتقنية البلوك تشين.",metalsTitle:"الذهب والمعادن",metalsText:"المعادن النفيسة والصناعية والعرض والطلب.",energyTitle:"الطاقة والسلع",energyText:"النفط والغاز والكهرباء والزراعة وسلاسل الإمداد.",bankingTitle:"البنوك والتقنية المالية",bankingText:"البنوك والائتمان والمدفوعات والخدمات المالية والابتكار.",regionsTitle:"الأسواق الإقليمية",regionsText:"الأمريكتان وأوروبا والشرق الأوسط وأفريقيا وآسيا والمحيط الهادئ.",latestTitle:"أحدث الأخبار",latestSub:"ستظهر التغطية الموثقة هنا بعد تشغيل استقبال المصادر والمراجعة التحريرية.",emptyTitle:"لم يتم ربط مصادر الأخبار بعد",emptyText:"لن نعرض عناوين مختلقة أو أرقام أسواق غير متحقق منها. نبدأ بالمصادر الرسمية والتحقق أولًا.",workflowTitle:"من المصدر إلى النشر",step1Title:"توثيق المصدر",step1Text:"تحديد الناشر الأصلي ونوع المصدر والرابط الأساسي.",step2Title:"الاستقبال والتوحيد",step2Text:"حفظ التوقيت واللغة والمنطقة والسوق واكتشاف النسخ المكررة.",step3Title:"التحقق",step3Text:"مطابقة الادعاءات بالسجلات الأصلية ومصادر مستقلة داعمة.",step4Title:"المراجعة التحريرية",step4Text:"فصل الخبر عن الرأي والتحليل واعتماد المادة قبل التوزيع.",aboutTitle:"عن SMART",aboutText:"يجري بناء SMART كمركز أخبار مالية واقتصادية عالمي يخدم القراء عبر الأسواق والمناطق. الإنجليزية هي لغة النشر الافتراضية، والعربية مدعومة، مع تصميم يسمح بإضافة لغات أخرى.",trustText:"لا عناوين أو أسعار مختلقة. مخرجات الذكاء الاصطناعي ليست دليلًا. يجب أن تحتفظ الحقائق المنشورة بمصادر قابلة للتتبع وتوقيتات واضحة.",footerBrand:"SMART · أخبار مالية واقتصادية عالمية",footerStatus:"مرحلة التأسيس · المحتوى المباشر غير مفعّل"}
+  };
+  let lang="en";
+  const button=document.getElementById("languageToggle");
+  function apply(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";document.title=lang==="ar"?"SMART | الأخبار المالية والاقتصادية العالمية":"SMART | Global Financial & Economic News";document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(copy[lang][key])el.textContent=copy[lang][key]});button.textContent=lang==="en"?"العربية":"English";button.setAttribute("aria-label",lang==="en"?"Switch to Arabic":"Switch to English")}
+  button.addEventListener("click",()=>apply(lang==="en"?"ar":"en"));
+  apply("en");
+})();
+</script>
+</body></html>
