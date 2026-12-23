@@ -2,7 +2,7 @@
 
 **SMART** is a global financial and economic newsroom foundation designed for readers across markets and regions. English is the default product and publishing language; Arabic is supported, and the architecture is intended to accommodate additional languages.
 
-> **Current status:** The repository contains the news-event data contract, baseline validation, a read-only export bridge, CI tests, and an English-first bilingual landing page. Live news intake, editorial CMS, Facebook/Blogger connections, and public deployment are not yet operational.
+> **Current status:** The repository contains the news-event data contract, baseline validation, a read-only export bridge, CI tests, an English-first bilingual landing page, and initial read-only Blogger/Meta Page API clients. No live account is connected yet.
 
 ## Global editorial scope
 
@@ -25,6 +25,14 @@
 - Build locale-aware metadata and SEO without generating duplicate or misleading pages.
 - Add further languages only with a reviewed translation and localization workflow.
 
+## Platform integrations
+
+- **Blogger:** initial read-only client for listing blogs and posts authorized to the connected Google account.
+- **Facebook Pages:** initial read-only client for listing Pages and available Page tasks.
+- Draft creation and live publishing are not enabled in this phase.
+- Tokens are supplied at runtime and must never be committed to this public repository.
+- See [Platform Connection Setup](docs/platform-connection-setup.md).
+
 ## Target architecture
 
 1. **Website & Editorial CMS:** responsive global newsroom, market/topic pages, story pages, search and archive.
@@ -34,7 +42,7 @@
 5. **Verification:** primary-source evidence, corroboration, contradictions, freshness and review state.
 6. **AI Research:** replaceable model adapters for research and translation; AI is not a source of truth.
 7. **Editorial Workflow:** human review, corrections, version history and explicit approval.
-8. **Distribution:** Facebook first, Blogger later, each isolated behind official OAuth and least-privilege permissions.
+8. **Distribution:** Blogger and Facebook connectors, initially read-only and later draft-first, with separate authorization gates.
 9. **Read-only Trading Bridge:** approved news and analysis may be exported to Mina-Trading-Lab; no broker secrets or order execution.
 
 ## Non-negotiable boundaries
@@ -51,9 +59,7 @@
 
 Requires Python 3.11 or newer:
 
-```bash
-PYTHONPATH=src python -m unittest discover -s tests -v
-```
+    PYTHONPATH=src python -m unittest discover -s tests -v
 
 ## Project documentation
 
@@ -61,9 +67,10 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 - [News Data Contract](docs/news-data-contract.md)
 - [Security & Boundaries](docs/security-and-boundaries.md)
 - [Implementation Roadmap](docs/implementation-roadmap.md)
+- [Platform Connection Setup](docs/platform-connection-setup.md)
 
 ## Implemented vs. planned
 
-**Implemented:** news-event v1 contract, baseline validation, read-only export bridge, CI unit tests, and a static bilingual landing page with English as the default.
+**Implemented:** news-event v1 contract, baseline validation, read-only export bridge, CI unit tests, English-first bilingual landing page, read-only Blogger/Meta API client scaffolding, and fail-closed publication authorization checks.
 
-**Not implemented yet:** live source connectors, database, API, scheduler, search, editorial CMS, multi-model AI orchestration, Facebook connector, Blogger connector, public hosting and live publishing.
+**Not implemented yet:** OAuth authorization/callback server, secure persistent token vault, live account connection, database, API, scheduler, editorial CMS, multi-model AI orchestration, Blogger draft creation, Facebook publishing, public hosting and live publishing.
