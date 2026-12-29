@@ -1,0 +1,91 @@
+name: smart-global-markets-blogger-draft-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/blogger-draft-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-blogger-draft:
+    name: Create and validate one private Blogger draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate required configuration
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${OAUTH_WORKER_URL}" || -z "${BRIDGE_SECRET}" ]]; then
+            echo "::error::Required repository secrets are missing."
+            exit 1
+          fi
+          if [[ ! "${OAUTH_WORKER_URL}" =~ ^https://[^/]+/?$ ]]; then
+            echo "::error::OAUTH_WORKER_URL must be an HTTPS origin without a path."
+            exit 1
+          fi
+
+      - name: Create exactly one Blogger draft
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          request_file="$(mktemp)"
+          response_file="$(mktemp)"
+          trap 'rm -f "$request_file" "$response_file"' EXIT
+
+          cat > "$request_file" <<'JSON'
+          {
+            "title": "اختبار ربط Blogger - مسودة داخلية",
+            "content": "<p>هذه مسودة اختبار داخلية للتحقق من اتصال مشروع Smart Global Markets مع Blogger.</p><p>هذه ليست مادة للنشر، ويجب أن تظل محفوظة كمسودة غير منشورة.</p>"
+          }
+          JSON
+
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --max-time 45 \
+            --request POST \
+            --header "Authorization: Bearer ${BRIDGE_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data-binary "@$request_file" \
+            "${OAUTH_WORKER_URL%/}/api/blogger/draft")"
+
+          if [[ "$status" != "200" ]]; then
+            echo "::error::Blogger draft request failed (HTTP $status)."
+            exit 1
+          fi
+
+          python - "$response_file" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as response_file:
+                  payload = json.load(response_file)
+          except (OSError, json.JSONDecodeError):
+              print("::error::Blogger endpoint did not return valid JSON.")
+              raise SystemExit(1)
+
+          draft_id = payload.get("id")
+          if payload.get("ok") is not True or payload.get("isDraft") is not True:
+              print("::error::Worker did not confirm draft creation.")
+              raise SystemExit(1)
+          if not draft_id:
+              print("::error::Blogger response did not include a draft ID.")
+              raise SystemExit(1)
+          if payload.get("status") != "DRAFT":
+              print("::error::Blogger response status was not DRAFT.")
+              raise SystemExit(1)
+
+          print("Blogger draft creation confirmed.")
+          print("Draft status: DRAFT")
+          print("Draft ID: " + str(draft_id))
+          PY
