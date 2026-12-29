@@ -81,7 +81,7 @@ def analyze_event(event: dict) -> dict:
 
     if not matched:
         return {
-            "event_id": event["event_id"], "analysis_version": "rules-1.1",
+            "event_id": event["event_id"], "analysis_version": "rules-1.2",
             "topics": ["unclassified"], "markets": sorted(set(source_markets)),
             "editorial_priority": 1, "priority_label": "low", "matched_terms": [],
             "verification_status": event.get("verification_status", "pending"),
@@ -93,7 +93,7 @@ def analyze_event(event: dict) -> dict:
         priority = 5
     label = "high" if priority >= 5 else "medium" if priority >= 3 else "low"
     return {
-        "event_id": event["event_id"], "analysis_version": "rules-1.1",
+        "event_id": event["event_id"], "analysis_version": "rules-1.2",
         "topics": sorted({rule.topic for rule in matched}),
         "markets": sorted(set(source_markets)),
         "editorial_priority": priority, "priority_label": label,
