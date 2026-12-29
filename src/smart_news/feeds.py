@@ -13,10 +13,8 @@ from html.parser import HTMLParser
 from typing import Iterable
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, build_opener
 
 
 @dataclass(frozen=True)
