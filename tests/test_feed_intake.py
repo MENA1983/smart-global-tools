@@ -40,6 +40,7 @@ class FeedIntakeTests(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["canonical_url"], "https://example.eu/press/2")
         self.assertEqual(events[0]["published_at"], "2026-12-28T09:00:00Z")
+        self.assertEqual(events[0]["source_updated_at"], "2026-12-29T11:00:00Z")
         self.assertEqual(validate_event(events[0]), [])
 
     def test_event_id_is_stable_for_same_source_and_url(self):
