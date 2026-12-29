@@ -4,3 +4,5 @@ data/*.db
 __pycache__/
 *.py[cod]
 .pytest_cache/
+data/pending-review-queue.json
+data/verified-events.json
