@@ -32,6 +32,6 @@ Publishing is a separate branch: reviewed editorial item -> quality checks -> ex
 Start with local deterministic code and GitHub Actions CI. Add a free-tier runtime only after confirming limits, persistence, sleep behavior, and no-cost status. No always-on hosting is assumed.
 
 ## Current implementation status
-The repository implements the landing page, a versioned news-event contract, validation, and read-only export helpers. GitHub Actions has verified an external authenticated Worker health endpoint and exercised one Blogger draft creation and one unpublished Facebook Page post. The Worker is externally hosted; its deployment source is not maintained by this repository.
+The repository implements the landing page, a versioned news-event contract, validation, an allowlisted RSS/Atom intake layer, and duplicate-safe local SQLite storage, plus read-only export helpers. GitHub Actions has verified an external authenticated Worker health endpoint and exercised one Blogger draft creation and one unpublished Facebook Page post. The Worker is externally hosted; its deployment source is not maintained by this repository.
 
-The repository does not yet run news ingestion, an API server, a database, a scheduler, platform read-back/edit/delete APIs, or a complete publishing workflow. See [platform connection status](platform-connection-status.md).
+The RSS/Atom intake and SQLite store are implemented as a local Python engine and covered by deterministic fixture tests; live scheduled ingestion, cloud persistence, independent verification/review, an API server, platform read-back/edit/delete APIs, and a complete publishing workflow are not yet deployed. See [platform connection status](platform-connection-status.md).
