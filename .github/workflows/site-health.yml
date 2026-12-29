@@ -1,6 +1,8 @@
 name: Blogger site health
 
 on:
+  push:
+    branches: ['fix/**']
   workflow_dispatch:
   schedule:
     - cron: "17 5 * * *"
