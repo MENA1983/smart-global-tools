@@ -48,6 +48,41 @@ class NewsStoreTests(unittest.TestCase):
             with self.subTest(status=status), self.assertRaises(ValueError):
                 self.store.list_events(status=status)
 
+    def test_manual_verification_requires_original_and_independent_evidence(self):
+        self.store.save_events([self.event])
+        with self.assertRaises(ValueError):
+            self.store.review_event(
+                self.event["event_id"], decision="verified", reviewer="editor",
+                reason="Cross-check", evidence_urls=[self.event["canonical_url"]],
+            )
+        reviewed = self.store.review_event(
+            self.event["event_id"], decision="verified", reviewer="editor",
+            reason="Original report and independent confirmation agree.",
+            evidence_urls=[
+                self.event["canonical_url"],
+                "https://independent.example.org/confirmation",
+            ],
+        )
+        self.assertEqual(reviewed["verification_status"], "verified")
+        self.assertIsNone(reviewed["confidence"])
+        self.assertEqual(len(self.store.list_events(status="verified")), 1)
+        self.assertEqual(len(self.store.review_history(self.event["event_id"])), 1)
+        with self.assertRaises(ValueError):
+            self.store.review_event(
+                self.event["event_id"], decision="rejected", reviewer="editor",
+                reason="Cannot reverse a final decision", evidence_urls=[self.event["canonical_url"]],
+            )
+
+    def test_rejection_can_be_recorded_with_one_evidence_url(self):
+        self.store.save_events([self.event])
+        reviewed = self.store.review_event(
+            self.event["event_id"], decision="rejected", reviewer="editor",
+            reason="Source correction disproves the item.",
+            evidence_urls=[self.event["canonical_url"]],
+        )
+        self.assertEqual(reviewed["verification_status"], "rejected")
+        self.assertEqual(self.store.list_events(status="verified"), [])
+
     def test_in_memory_database_persists_across_operations(self):
         store = NewsStore(":memory:")
         try:
