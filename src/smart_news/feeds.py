@@ -141,20 +141,21 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
         if _local_name(item.tag) not in {"item", "entry"}:
             continue
         title = _child_text(item, "title")
+        clean_title = _plain_text(title, 500)
         link = _item_link(item)
         # Prefer the original publication timestamp over a later update timestamp.
         published_raw = _child_text(item, "pubdate", "published", "issued", "updated", "date")
         published = _parse_datetime(published_raw)
         summary_raw = _child_text(item, "description", "summary", "content", "encoded")
-        summary = _plain_text(summary_raw) or _plain_text(title, 500)
-        if not title or not _valid_https_url(link) or published is None:
+        summary = _plain_text(summary_raw) or clean_title
+        if not clean_title or not summary or not _valid_https_url(link) or published is None:
             continue
         fingerprint = sha256((source.source_id + "\n" + link).encode("utf-8")).hexdigest()
         events.append({
             "schema_version": "1.0",
             "event_id": fingerprint,
             "source": {"name": source.name, "url": source.feed_url},
-            "title": _plain_text(title, 500),
+            "title": clean_title,
             "summary": summary[:5000],
             "canonical_url": link,
             "published_at": published.isoformat().replace("+00:00", "Z"),
