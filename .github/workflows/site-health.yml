@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: blogger-site-health
+  group: blogger-site-health-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
