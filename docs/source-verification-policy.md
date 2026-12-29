@@ -17,7 +17,7 @@ The machine-readable registry is `config/source-registry.json`. Only sources exp
 
 1. Store the original source URL, publisher, title, publication time, ingestion time, language and market tags.
 2. Preserve the original wording separately from summaries, translation and analysis.
-3. Validate that the URL is HTTPS, canonical and on the expected publisher domain. Reject unexpected cross-domain redirects.
+3. Validate that the article URL is HTTPS and canonical. Feed redirects must be rejected before following if they change host, scheme, or port. The source host is not proof that every linked claim is true.
 4. Do not invent publication timestamps, price values, bid/ask spreads, volume, market cap, or confidence.
 5. A primary central-bank release is authoritative for what that bank announced. It does not automatically prove a claim about another institution, a third party, a market reaction or a causal effect.
 6. For a material market-moving claim intended for the private trading bridge, require the original primary evidence, independent corroboration from a genuinely separate source/domain, and a human reviewer’s written rationale.
