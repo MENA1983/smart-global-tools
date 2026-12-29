@@ -37,6 +37,18 @@ class NewsAnalysisTests(unittest.TestCase):
         self.assertIn("geopolitical", result["topics"])
         self.assertEqual(result["priority_label"], "high")
 
+    def test_arabic_inflation_headline_is_classified(self):
+        result = analyze_event({
+            "event_id": "event-ar-1",
+            "title": "بيان صحفي بشأن التضخم ومؤشر أسعار المستهلك",
+            "summary": "أعلن البنك المركزي بيانات التضخم الشهرية.",
+            "markets": ["macro"],
+            "verification_status": "pending",
+        })
+        self.assertIn("inflation", result["topics"])
+        self.assertIn("central_bank_policy", result["topics"])
+        self.assertEqual(result["priority_label"], "high")
+
     def test_missing_event_id_is_rejected(self):
         with self.assertRaises(ValueError):
             analyze_event({"title": "CPI"})
