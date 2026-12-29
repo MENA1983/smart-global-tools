@@ -1,7 +1,8 @@
 import unittest
 from datetime import datetime, timezone
+from unittest.mock import patch
 
-from smart_news.feeds import SOURCES, fetch_source, parse_feed_xml
+from smart_news.feeds import SOURCES, fetch_many, fetch_source, parse_feed_xml
 from smart_news.validation import validate_event
 
 
@@ -69,6 +70,15 @@ class FeedIntakeTests(unittest.TestCase):
     def test_source_registry_contains_only_https(self):
         self.assertTrue(SOURCES)
         self.assertTrue(all(source.feed_url.startswith("https://") for source in SOURCES.values()))
+
+    @patch("smart_news.feeds.fetch_source")
+    def test_one_failed_source_does_not_stop_batch(self, mocked_fetch):
+        mocked_fetch.side_effect = [RuntimeError("offline"), [{"event_id": "ok"}]]
+        result = fetch_many(["ecb", "sec"])
+        self.assertEqual(result["ecb"]["events"], [])
+        self.assertEqual(result["ecb"]["error"], "offline")
+        self.assertEqual(result["sec"]["events"], [{"event_id": "ok"}])
+        self.assertIsNone(result["sec"]["error"])
 
 
 if __name__ == "__main__":
