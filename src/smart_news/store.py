@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+import ipaddress
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -106,6 +107,30 @@ class NewsStore:
         return json.loads(row["payload_json"]) if row else None
 
     @staticmethod
+    def _registrable_domain(host: str) -> str:
+        host = host.lower().rstrip(".")
+        try:
+            return ipaddress.ip_address(host).compressed
+        except ValueError:
+            pass
+        labels = host.split(".")
+        if len(labels) < 2:
+            return host
+        multi_label_suffixes = {
+            "co.uk", "org.uk", "gov.uk", "ac.uk",
+            "com.au", "net.au", "org.au", "edu.au", "gov.au",
+            "co.nz", "org.nz", "govt.nz",
+            "com.br", "com.cn", "com.sg", "com.hk", "co.jp", "co.in",
+            "com.eg", "org.eg", "gov.eg", "com.sa", "com.ae", "com.tr",
+            "com.mx", "com.ar", "co.za", "org.za", "gov.za",
+            "com.my", "com.tw", "com.pk", "com.bd", "com.ng", "com.ph", "com.vn",
+        }
+        suffix = ".".join(labels[-2:])
+        if suffix in multi_label_suffixes and len(labels) >= 3:
+            return ".".join(labels[-3:])
+        return ".".join(labels[-2:])
+
+    @staticmethod
     def _review_evidence_is_https(url: object) -> bool:
         if not isinstance(url, str) or not url or any(ord(ch) < 32 for ch in url):
             return False
@@ -140,10 +165,13 @@ class NewsStore:
             raise ValueError("all evidence URLs must be valid HTTPS URLs")
         if len(set(evidence_urls)) != len(evidence_urls):
             raise ValueError("evidence URLs must not contain duplicates")
-        hosts = {urlsplit(url).hostname for url in evidence_urls}
+        domains = {
+            self._registrable_domain(urlsplit(url).hostname or "")
+            for url in evidence_urls
+        }
         if decision == "verified":
-            if len(hosts) < 2:
-                raise ValueError("verification requires evidence from at least two independent domains")
+            if len(domains) < 2:
+                raise ValueError("verification requires evidence from at least two independent registrable domains")
         reviewed_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         with self._connection() as connection:
             row = connection.execute(
