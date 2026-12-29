@@ -17,6 +17,13 @@
 
 **قاعدة البيانات:** الأخبار لا تُخلط بالأسعار أو المؤشرات الاقتصادية. كل رقم يجب أن يحمل مصدره ونوعه ووقت رصده وحالة التأخير وحقوق الاستخدام.
 
+## الفرق والاستهداف والتحرير
+- [الفرق والبحث والتطوير](docs/teams-and-research-development.md)
+- [ذكاء الجمهور والاستهداف](docs/audience-intelligence-and-targeting.md)
+- [خطة التحرير والتوزيع: 3 عربي + 1 إنجليزي يوميًا كهدف](docs/editorial-and-distribution-plan.md)
+- [سجل العملات والمؤسسات ونطاق التغطية](config/market-universe.json)
+- [عقد بيانات الأسعار](schemas/market-quote.schema.json)
+
 ## الهيكل الحالي
 - `index.html`: واجهة تعريفية إنجليزية أساسية مع تحويل عربي واتجاه RTL/LTR.
 - `src/smart_news/`: سجل المصادر، مستورد RSS/Atom، التحقق اليدوي المسجل، أرشفة SQLite، التحليل، عملاء Blogger/Meta للقراءة فقط، مشغل الجمع، وتصدير قائمة المراجعة والأخبار الموثقة.
@@ -64,6 +71,6 @@ PYTHONPATH=src python -m smart_news.ingest --database data/news.sqlite
 7. إدارة Blogger وFacebook — **فحوص الاتصال وإنشاء عناصر تجريبية فقط؛ القراءة الراجعة ومنع التكرار ودورة التعديل غير مكتملة**.
 8. Paper Trading journal — **غير منفذ**.
 9. تحليلات الموقع وSEO — **فحص إتاحة عام فقط؛ Analytics وSearch Console غير موصولين**.
-10. بيانات الأسعار متعددة الأصول — **غير متصلة بعد**.
+10. بيانات الأسعار متعددة الأصول — **تعريف النطاق وعقد السعر أضيفا؛ مصادر الأسعار الحية لم تُوصل بعد**.
 
 راجع [حالة التنفيذ والقيود](docs/operational-status.md)، [معمارية النظام](docs/architecture.md)، [عقد البيانات](docs/news-data-contract.md)، و[حالة ربط المنصات](docs/platform-connection-status.md).
