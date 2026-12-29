@@ -149,12 +149,14 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
         # pubDate/published, do not relabel a later edit time as publication.
         published_raw = _child_text(item, "pubdate", "published", "issued", "date")
         published = _parse_datetime(published_raw)
+        updated_raw = _child_text(item, "updated")
+        source_updated = _parse_datetime(updated_raw)
         summary_raw = _child_text(item, "description", "summary", "content", "encoded")
         summary = _plain_text(summary_raw) or clean_title
         if not clean_title or not summary or not _valid_https_url(link) or published is None:
             continue
         fingerprint = sha256((source.source_id + "\n" + link).encode("utf-8")).hexdigest()
-        events.append({
+        event = {
             "schema_version": "1.0",
             "event_id": fingerprint,
             "source": {"name": source.name, "url": source.feed_url},
@@ -169,7 +171,10 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
             "verification_status": "pending",
             "confidence": None,
             "tags": ["rss", "unverified", "confidence_unassessed"],
-        })
+        }
+        if source_updated is not None:
+            event["source_updated_at"] = source_updated.isoformat().replace("+00:00", "Z")
+        events.append(event)
     return events
 
 
