@@ -5,7 +5,7 @@
 - RSS/Atom intake prefers Atom alternate article links, requires an actual publication timestamp (it does not relabel Atom updated time as publication), keeps all events pending, and rejects cross-host, non-HTTPS, or port-changing redirects before following them.
 - Confidence remains null until a documented assessment exists; a fixed 0.5 value is not treated as measured confidence.
 - SQLite now preserves `:memory:` state across operations and closes file-backed connections. Source changes for an existing canonical URL are recorded as immutable before/after revisions; any previous verified/rejected state is reset to pending so stale verified content cannot remain in the bridge export.
-- Analysis tolerates malformed market metadata and remains explicitly non-predictive.
+- Analysis is keyword-only editorial triage. It classifies topics and urgency but does not infer affected assets/markets from keywords, predict prices, or create trade signals.
 - A repeatable ingestion runner writes allowlisted feed items to SQLite.
 - A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS registrable domain.
 - A read-only export command and owner-dispatched workflow produce JSON containing only valid manually verified events.
