@@ -13,7 +13,7 @@ This contract is the only supported first-stage payload from Smart to Mina-Tradi
 - `markets`: controlled market labels such as `forex`, `equities`, `crypto`, `gold`, `commodities`, `macro`.
 - `instruments`: optional symbols or instrument names.
 - `verification_status`: `pending`, `verified`, or `rejected`.
-- `confidence`: source/verification confidence in [0,1], not probability of market direction.
+- `confidence`: nullable. It must remain `null` until a documented and calibrated verification assessment exists. It is never the probability of a price move or market direction.
 - `tags`: optional descriptive labels.
 
 ## Export policy
