@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: smart-news-ingestion
+  group: smart-news-database
   cancel-in-progress: false
 
 jobs:
