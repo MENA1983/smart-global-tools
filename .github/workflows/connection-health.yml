@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   health-check:
-    name: Verify authenticated Cloudflare Worker health endpoint
+    name: Verify authenticated Worker and linked accounts
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -35,7 +35,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+          body_file="$(mktemp)"
+          trap 'rm -f "$body_file"' EXIT
+          status="$(curl --silent --show-error --output "$body_file" --write-out '%{http_code}' \
             --max-time 30 \
             --request GET \
             --header "Authorization: Bearer ${BRIDGE_SECRET}" \
@@ -44,4 +46,28 @@ jobs:
             echo "::error::Authenticated health check failed (HTTP ${status})."
             exit 1
           fi
-          echo "Authenticated Worker health check passed (HTTP 200)."
+          python - "$body_file" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as response_file:
+                  payload = json.load(response_file)
+          except (OSError, json.JSONDecodeError):
+              print("::error::Health endpoint did not return valid JSON.")
+              raise SystemExit(1)
+
+          expected = {
+              "ok": True,
+              "blogger_ok": True,
+              "meta_ok": True,
+              "blogger_id": "6313401354869040289",
+              "meta_page_id": "1570980062754451",
+          }
+          failed = [key for key, value in expected.items() if payload.get(key) != value]
+          if failed:
+              print("::error::Account health validation failed for: " + ", ".join(failed))
+              raise SystemExit(1)
+
+          print("Authenticated Worker, Blogger, and Meta account checks passed.")
+          PY
