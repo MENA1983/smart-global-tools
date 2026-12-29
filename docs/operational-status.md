@@ -4,7 +4,7 @@
 - Hardened event validation against malformed types, unsafe URLs, invalid ports, duplicate market labels, and non-finite confidence values.
 - RSS/Atom intake prefers Atom alternate article links, requires an actual publication timestamp (it does not relabel Atom updated time as publication), keeps all events pending, and rejects cross-host, non-HTTPS, or port-changing redirects before following them.
 - Confidence remains null until a documented assessment exists; a fixed 0.5 value is not treated as measured confidence.
-- SQLite now preserves `:memory:` state across operations and closes file-backed connections.
+- SQLite now preserves `:memory:` state across operations and closes file-backed connections. Source changes for an existing canonical URL are recorded as immutable before/after revisions; any previous verified/rejected state is reset to pending so stale verified content cannot remain in the bridge export.
 - Analysis tolerates malformed market metadata and remains explicitly non-predictive.
 - A repeatable ingestion runner writes allowlisted feed items to SQLite.
 - A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS registrable domain.
@@ -29,7 +29,7 @@
 
 ## What is not yet complete
 1. **Durable production storage:** Actions cache/artifacts are best-effort and retention-limited. They are not a guaranteed database. A persistent database/service requires a deliberate hosting decision and verified free-tier terms.
-2. **Independent verification:** a manual evidence-based review gate now exists. Automated cross-source claim matching and corrections tracking remain unimplemented; all new feed items remain pending until a human dispatches a review.
+2. **Independent verification and revisions:** a manual evidence-based review gate exists. Changed title/summary/source timestamps for an existing canonical URL are archived and returned to pending review. Automatic detection of feed removals, publisher retractions outside retained feeds, and cross-source claim matching remain unimplemented.
 3. **Arabic and regional feeds:** Egyptian and Arab official sources must be validated individually for stable endpoints, licensing, parser behavior and update behavior before inclusion.
 4. **Market prices and macro time series:** no live FX or crypto prices are represented as connected. Each provider needs a separate adapter, timestamps, delay labels, licensing review and fixture/live tests.
 5. **Mina-Trading-Lab connection:** the export helper is read-only, but no authenticated consumer handshake or end-to-end receipt test has been completed.
