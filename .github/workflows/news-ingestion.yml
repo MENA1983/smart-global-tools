@@ -1,0 +1,51 @@
+name: Smart financial news ingestion
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-news-ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore best-effort SQLite archive
+        uses: actions/cache/restore@v4
+        with:
+          path: data/news.sqlite
+          key: smart-news-archive-${{ github.run_id }}
+          restore-keys: |
+            smart-news-archive-
+      - name: Collect allowlisted public feeds
+        env:
+          PYTHONPATH: src
+          SMART_NEWS_DATABASE: data/news.sqlite
+        run: python -m smart_news.ingest
+      - name: Upload run archive
+        if: always() && hashFiles('data/news.sqlite') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-news-archive-${{ github.run_id }}
+          path: data/news.sqlite
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Save best-effort SQLite archive cache
+        if: always() && hashFiles('data/news.sqlite') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/news.sqlite
+          key: smart-news-archive-${{ github.run_id }}
