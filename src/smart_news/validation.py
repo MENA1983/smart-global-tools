@@ -18,12 +18,13 @@ def _is_http_url(value: object) -> bool:
         return False
     try:
         parsed = urlsplit(value)
+        # Accessing .port also rejects malformed ports, while valid custom ports remain allowed.
+        _ = parsed.port
         return (
             parsed.scheme.lower() in {"http", "https"}
             and bool(parsed.hostname)
             and parsed.username is None
             and parsed.password is None
-            and parsed.port in (None, 80, 443) or False
         )
     except ValueError:
         return False
