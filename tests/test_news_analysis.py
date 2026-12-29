@@ -14,6 +14,16 @@ class NewsAnalysisTests(unittest.TestCase):
         self.assertEqual(result["priority_label"], "high")
         self.assertIn("not a price forecast or trading signal", result["limitations"])
 
+    def test_keyword_triage_does_not_infer_affected_markets(self):
+        result = analyze_event({
+            "event_id": "event-market-1", "title": "CPI inflation release",
+            "summary": "Consumer price index update.",
+            "markets": ["other"], "verification_status": "pending",
+        })
+        self.assertIn("inflation", result["topics"])
+        self.assertEqual(result["markets"], ["other"])
+        self.assertIn("not a price forecast", " ".join(result["limitations"]))
+
     def test_unknown_topic_is_not_guessed(self):
         result = analyze_event({
             "event_id": "event-2", "title": "Community art festival",
