@@ -87,6 +87,13 @@ class FeedIntakeTests(unittest.TestCase):
         self.assertTrue(SOURCES)
         self.assertTrue(all(source.feed_url.startswith("https://") for source in SOURCES.values()))
 
+    def test_official_bis_media_feed_is_allowlisted(self):
+        source = SOURCES["bis_media"]
+        self.assertEqual(source.name, "Bank for International Settlements - Media Releases")
+        self.assertEqual(source.feed_url, "https://www.bis.org/doclist/all_pressrels.rss")
+        self.assertIn("macro", source.markets)
+        self.assertIn("banking", source.markets)
+
     @patch("smart_news.feeds.fetch_source")
     def test_one_failed_source_does_not_stop_batch(self, mocked_fetch):
         mocked_fetch.side_effect = [RuntimeError("offline"), [{"event_id": "ok"}]]
