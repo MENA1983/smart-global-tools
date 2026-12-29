@@ -22,6 +22,7 @@
     "canonical_url": {"type": "string", "format": "uri"},
     "published_at": {"type": "string", "format": "date-time"},
     "ingested_at": {"type": "string", "format": "date-time"},
+    "source_updated_at": {"type": "string", "format": "date-time", "description": "Publisher-provided update timestamp; never substituted for published_at."},
     "language": {"type": "string", "minLength": 2, "maxLength": 35},
     "markets": {
       "type": "array",
