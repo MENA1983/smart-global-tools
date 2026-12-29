@@ -56,10 +56,16 @@ class NewsStoreTests(unittest.TestCase):
             reason="Primary source and independent confirmation agree.",
             evidence_urls=[self.event["canonical_url"], "https://independent-news.net/confirmation"],
         )
-        refreshed = dict(self.event, ingested_at="2026-12-30T10:00:00Z")
+        refreshed = dict(
+            self.event,
+            ingested_at="2026-12-30T10:00:00Z",
+            source_updated_at="2026-12-29T11:00:00Z",
+        )
         result = self.store.save_events([refreshed])
         self.assertEqual(result, {"inserted": 0, "revised": 0, "skipped": 1})
-        self.assertEqual(self.store.get_event(self.event["event_id"])["verification_status"], "verified")
+        current = self.store.get_event(self.event["event_id"])
+        self.assertEqual(current["verification_status"], "verified")
+        self.assertEqual(current["source_updated_at"], "2026-12-29T11:00:00Z")
 
     def test_invalid_event_is_skipped(self):
         self.assertEqual(self.store.save_events([{"event_id": "bad"}]), {"inserted": 0, "revised": 0, "skipped": 1})
