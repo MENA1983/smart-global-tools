@@ -7,12 +7,14 @@
 - SQLite now preserves `:memory:` state across operations and closes file-backed connections.
 - Analysis tolerates malformed market metadata and remains explicitly non-predictive.
 - A repeatable ingestion runner writes allowlisted feed items to SQLite.
+- A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS domain.
+- A read-only export command and owner-dispatched workflow produce JSON containing only valid manually verified events.
 - GitHub Actions workflows schedule ingestion every six hours and read-only public Blogger health checks daily.
 - Site metadata parsing no longer depends on HTML attribute order.
 
 ## What is not yet complete
 1. **Durable production storage:** Actions cache/artifacts are best-effort and retention-limited. They are not a guaranteed database. A persistent database/service requires a deliberate hosting decision and verified free-tier terms.
-2. **Independent verification:** no automated cross-source claim matching, corrections tracking, or human editorial approval queue is deployed. Ingested items remain pending and are excluded from the Mina bridge.
+2. **Independent verification:** a manual evidence-based review gate now exists. Automated cross-source claim matching and corrections tracking remain unimplemented; all new feed items remain pending until a human dispatches a review.
 3. **Arabic and regional feeds:** the current registry is primarily official US/EU English sources. Egyptian and Arab official sources must be validated individually for stable feeds, licensing, and update behavior before inclusion.
 4. **Market prices and macro time series:** no live prices are represented as connected. Each provider needs a separate adapter, timestamps, delay labels, licensing review, and fixture tests.
 5. **Mina-Trading-Lab connection:** the export helper is read-only, but no authenticated consumer handshake or end-to-end receipt test has been completed.
