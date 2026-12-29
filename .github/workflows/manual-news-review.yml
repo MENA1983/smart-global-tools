@@ -19,7 +19,7 @@ on:
         required: true
         type: string
       evidence_urls:
-        description: "Evidence URLs, one HTTPS URL per line. Verified requires the original article plus an independent domain."
+        description: "Evidence URLs, one HTTPS URL per line. Verified requires the original article plus an independent registrable domain."
         required: true
         type: string
 
