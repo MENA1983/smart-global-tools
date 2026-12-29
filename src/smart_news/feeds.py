@@ -27,14 +27,14 @@ class FeedSource:
 
 
 SOURCES: dict[str, FeedSource] = {
-    "federal_reserve": FeedSource("federal_reserve", "Federal Reserve Board", "https://www.federalreserve.gov/feeds/press_all.xml", "en", ("macro", "forex", "bonds")),
-    "federal_reserve_monetary": FeedSource("federal_reserve_monetary", "Federal Reserve Board - Monetary Policy", "https://www.federalreserve.gov/feeds/press_monetary.xml", "en", ("macro", "forex", "bonds")),
-    "ecb": FeedSource("ecb", "European Central Bank", "https://www.ecb.europa.eu/rss/press.html", "en", ("macro", "forex", "bonds")),
-    "bis_media": FeedSource("bis_media", "Bank for International Settlements - Media Releases", "https://www.bis.org/doclist/all_pressrels.rss", "en", ("macro", "forex", "bonds")),
-    "sec": FeedSource("sec", "U.S. Securities and Exchange Commission", "https://www.sec.gov/news/pressreleases.rss", "en", ("equities", "other")),
-    "bls_cpi": FeedSource("bls_cpi", "U.S. Bureau of Labor Statistics - CPI", "https://www.bls.gov/feed/cpi.rss", "en", ("macro", "forex", "bonds")),
-    "bls_employment": FeedSource("bls_employment", "U.S. Bureau of Labor Statistics - Employment", "https://www.bls.gov/feed/empsit.rss", "en", ("macro", "forex")),
-    "bea": FeedSource("bea", "U.S. Bureau of Economic Analysis", "https://apps.bea.gov/rss/rss.xml", "en", ("macro", "equities")),
+    "federal_reserve": FeedSource("federal_reserve", "Federal Reserve Board", "https://www.federalreserve.gov/feeds/press_all.xml", "en", ("macro",)),
+    "federal_reserve_monetary": FeedSource("federal_reserve_monetary", "Federal Reserve Board - Monetary Policy", "https://www.federalreserve.gov/feeds/press_monetary.xml", "en", ("macro",)),
+    "ecb": FeedSource("ecb", "European Central Bank", "https://www.ecb.europa.eu/rss/press.html", "en", ("macro",)),
+    "bis_media": FeedSource("bis_media", "Bank for International Settlements - Media Releases", "https://www.bis.org/doclist/all_pressrels.rss", "en", ("macro",)),
+    "sec": FeedSource("sec", "U.S. Securities and Exchange Commission", "https://www.sec.gov/news/pressreleases.rss", "en", ("other",)),
+    "bls_cpi": FeedSource("bls_cpi", "U.S. Bureau of Labor Statistics - CPI", "https://www.bls.gov/feed/cpi.rss", "en", ("macro",)),
+    "bls_employment": FeedSource("bls_employment", "U.S. Bureau of Labor Statistics - Employment", "https://www.bls.gov/feed/empsit.rss", "en", ("macro",)),
+    "bea": FeedSource("bea", "U.S. Bureau of Economic Analysis", "https://apps.bea.gov/rss/rss.xml", "en", ("macro",)),
     "eia": FeedSource("eia", "U.S. Energy Information Administration", "https://www.eia.gov/rss/todayinenergy.xml", "en", ("energy", "commodities")),
 }
 
