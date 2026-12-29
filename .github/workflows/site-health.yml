@@ -1,26 +1,28 @@
-name: Blogger site health
+name: Blogger site and posts monitor
 
 on:
   push:
     branches: ['fix/**']
   workflow_dispatch:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */6 * * *"
   pull_request:
     paths:
       - ".github/workflows/site-health.yml"
       - "scripts/site_health.py"
+      - "scripts/blogger_monitor.py"
       - "tests/test_site_health.py"
+      - "tests/test_blogger_monitor.py"
 
 permissions:
   contents: read
 
 concurrency:
-  group: blogger-site-health-${{ github.event_name }}
+  group: blogger-site-monitor-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
-  parser-tests:
+  monitor-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -30,13 +32,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Run metadata parser tests
+      - name: Test site metadata parser
         run: python -m unittest discover -s tests -p 'test_site_health.py' -v
+      - name: Test Blogger page and post monitor
+        run: python -m unittest discover -s tests -p 'test_blogger_monitor.py' -v
 
-  public-read-only-check:
+  public-read-only-monitor:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,5 +48,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Check public Blogger pages
-        run: python scripts/site_health.py
+      - name: Monitor public Blogger pages and recent posts
+        id: monitor
+        continue-on-error: true
+        run: python scripts/blogger_monitor.py data/blogger-monitor-report.json
+      - name: Upload bounded public-post monitoring log
+        if: always() && hashFiles('data/blogger-monitor-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: blogger-monitor-${{ github.run_id }}
+          path: data/blogger-monitor-report.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail when the public monitor reports a site/feed problem
+        if: steps.monitor.outcome == 'failure'
+        run: exit 1
