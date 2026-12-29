@@ -25,6 +25,12 @@ class NewsContractTests(unittest.TestCase):
             event = dict(self.event, canonical_url=url)
             self.assertTrue(any("canonical_url" in error for error in validate_event(event)))
 
+    def test_optional_source_updated_at_requires_timezone(self):
+        valid = dict(self.event, source_updated_at="2026-12-29T11:00:00Z")
+        self.assertEqual(validate_event(valid), [])
+        invalid = dict(self.event, source_updated_at="2026-12-29T11:00:00")
+        self.assertTrue(any("source_updated_at" in error for error in validate_event(invalid)))
+
     def test_timezone_is_required(self):
         event = dict(self.event, published_at="2026-12-11T10:00:00")
         self.assertTrue(any("published_at" in error for error in validate_event(event)))
