@@ -11,8 +11,8 @@ Smart is the information and publishing hub. Mina-Trading-Lab remains the privat
 5. **Research & Analysis** — records linked to source event IDs; claims retain evidence and uncertainty.
 6. **Manual Editorial Review** — a human decision with reviewer, reason, original URL, independent evidence domain, and immutable review history.
 7. **News Data Gateway** — read-only export of verified events and approved analysis summaries to Mina-Trading-Lab.
-7. **Editorial & Publishing** — Blogger content management and Facebook/Blogger operations, isolated from ingestion and trading.
-8. **Paper-trade journal** — simulated trade records and reports only; no live broker execution.
+8. **Editorial & Publishing** — Blogger content management and Facebook/Blogger operations, isolated from ingestion and trading.
+9. **Paper-trade journal** — simulated trade records and reports only; no live broker execution.
 
 ## Data flow
 Approved source -> intake -> normalized event -> verification -> research/analysis -> read-only gateway -> Mina-Trading-Lab research inputs.
@@ -35,4 +35,4 @@ Start with local deterministic code and GitHub Actions CI. Add a free-tier runti
 ## Current implementation status
 The repository implements the landing page, a versioned news-event contract, validation, an allowlisted RSS/Atom intake layer, and duplicate-safe local SQLite storage, plus read-only export helpers. GitHub Actions has verified an external authenticated Worker health endpoint and exercised one Blogger draft creation and one unpublished Facebook Page post. The Worker is externally hosted; its deployment source is not maintained by this repository.
 
-The RSS/Atom intake and SQLite store are implemented as a local Python engine and covered by deterministic fixture tests; live scheduled ingestion, cloud persistence, independent verification/review, an API server, platform read-back/edit/delete APIs, and a complete publishing workflow are not yet deployed. See [platform connection status](platform-connection-status.md).
+The RSS/Atom intake and SQLite store are implemented and tested. A scheduled GitHub Actions run successfully fetched 172 events from eight allowlisted feeds; the archive is retained through best-effort cache/artifacts, not production-grade storage. Manual evidence-based editorial review and a verified-only JSON export are implemented. Automated cross-source verification, durable cloud persistence, an API server, platform read-back/edit/delete APIs, and a complete publishing workflow are not yet deployed. See [platform connection status](platform-connection-status.md).
