@@ -1,22 +1,25 @@
-# Site Performance and Analytics
+# Site Monitoring and Analytics
 
 ## Current public targets
 - Homepage: https://smartglobalcalculators.blogspot.com/
 - Tools page: https://smartglobalcalculators.blogspot.com/p/calculators-tools.html
+- Public Atom feed: https://smartglobalcalculators.blogspot.com/feeds/posts/default?alt=atom&max-results=50
 
-These are the currently configured Blogger targets. They still represent the existing public site and are not proof that the newsroom redesign has been deployed.
+These are the currently configured Blogger targets. They still represent the existing calculators site and are not proof that the newsroom redesign has been deployed.
 
-## Available automated checks
-The read-only GitHub Actions workflow measures:
-- HTTP response status.
-- Request elapsed time from the runner.
-- HTML response size.
-- Page title.
-- Meta description presence.
-- Canonical and robots metadata.
-- Basic warnings for missing description or noindex.
+## Automated read-only monitoring
+The Blogger monitor runs every six hours and records:
+- HTTP status and request duration from the GitHub runner.
+- HTML size, title, meta description, canonical and robots metadata.
+- Up to 50 recent public posts from the Atom feed.
+- Post ID, title, public URL, published/updated timestamps, and author when available.
 
-HTTP elapsed time is not Core Web Vitals and is not a measurement of real user experience. HTTP 429 from Blogger is reported as inconclusive/rate-limited, not as proof that the public site is down.
+The monitor does not collect post bodies, comments, visitor-level information, private drafts, or account credentials. A 429 response is marked inconclusive/rate-limited, not as proof that the site is down.
+
+Each run uploads a JSON report artifact with 14-day retention. GitHub expires the report automatically. No permanent database or external storage is used for this monitoring log.
+
+## What is not measured
+HTTP elapsed time from a cloud runner is not Core Web Vitals and is not a measurement of real-user experience. Public GET checks do not expose traffic, Search Console impressions, click-through rate, indexing coverage, or revenue.
 
 ## Metrics requiring official connections
 - Google Analytics: users, sessions, engagement and traffic channels.
@@ -24,12 +27,7 @@ HTTP elapsed time is not Core Web Vitals and is not a measurement of real user e
 - PageSpeed Insights / CrUX: LCP, INP and CLS where field data exists.
 - AdSense: revenue and policy status.
 
-No such metrics may be reported as available until a read-only official integration is connected and verified. Do not invent traffic, rankings, revenue or performance improvements.
+No such metrics may be reported as available until a read-only official integration is connected and verified.
 
-## Reporting cadence
-- Daily: public availability and basic HTML health.
-- Weekly: manual mobile review, broken links and content/SEO spot checks.
-- Monthly: trend analysis from connected Analytics, Search Console and PageSpeed data.
-
-## Privacy
-Public GET checks do not log in or inspect visitor-level data. Analytics integrations require approved read-only access and privacy review.
+## Cleanup and privacy
+Monitoring reports expire after 14 days. Cleanup is limited to GitHub Actions artifacts; it never deletes Blogger posts or pages. No visitor tracking or login is performed.
