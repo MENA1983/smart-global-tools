@@ -1,10 +1,6 @@
 name: smart-global-markets-blogger-draft-test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/blogger-draft-check.yml"
   workflow_dispatch:
 
 permissions:
