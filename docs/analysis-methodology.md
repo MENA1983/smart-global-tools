@@ -30,7 +30,7 @@ Each annotation is linked to the immutable source \`event_id\` and includes:
 
 ## Known limitations
 
-- English keyword rules only in this first version.
+- English and Arabic keyword rules are supported in the first pass; Arabic dialects, transliteration, context, and domain-specific terms remain incomplete.
 - Keyword matching can miss context, negation, sarcasm, and related vocabulary.
 - Terms such as "SEC" can appear in unrelated contexts; source and article context must be reviewed.
 - Market tags are candidate relevance, not a claim of causation.
