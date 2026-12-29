@@ -56,12 +56,21 @@ class NewsStoreTests(unittest.TestCase):
                 self.event["event_id"], decision="verified", reviewer="editor",
                 reason="Cross-check", evidence_urls=[self.event["canonical_url"]],
             )
+        with self.assertRaises(ValueError):
+            self.store.review_event(
+                self.event["event_id"], decision="verified", reviewer="editor",
+                reason="Same publisher subdomain is not independent.",
+                evidence_urls=[
+                    self.event["canonical_url"],
+                    "https://www.example.org/another-story",
+                ],
+            )
         reviewed = self.store.review_event(
             self.event["event_id"], decision="verified", reviewer="editor",
             reason="Original report and independent confirmation agree.",
             evidence_urls=[
                 self.event["canonical_url"],
-                "https://independent.example.org/confirmation",
+                "https://independent-news.net/confirmation",
             ],
         )
         self.assertEqual(reviewed["verification_status"], "verified")
