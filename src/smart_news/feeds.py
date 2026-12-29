@@ -113,6 +113,7 @@ def _valid_https_url(value: str) -> bool:
         return False
     try:
         parsed = urlsplit(value)
+        _ = parsed.port
         return parsed.scheme.lower() == "https" and bool(parsed.hostname) and parsed.username is None and parsed.password is None
     except ValueError:
         return False
