@@ -11,45 +11,44 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class TopicRule:
     topic: str
-    markets: tuple[str, ...]
     keywords: tuple[str, ...]
     urgency: int
 
 
 RULES = (
-    TopicRule("central_bank_policy", ("macro", "forex", "bonds", "gold"), (
+    TopicRule("central_bank_policy", (
         "interest rate", "rate decision", "monetary policy", "federal reserve",
         "fomc", "ecb", "central bank", "policy statement", "rate hike", "rate cut",
         "سعر الفائدة", "أسعار الفائدة", "قرار الفائدة", "السياسة النقدية", "البنك المركزي",
         "الاحتياطي الفيدرالي", "الفيدرالي", "المركزي الأوروبي", "رفع الفائدة", "خفض الفائدة",
     ), 5),
-    TopicRule("inflation", ("macro", "forex", "bonds", "gold"), (
+    TopicRule("inflation", (
         "inflation", "consumer price", "cpi", "producer price", "ppi", "التضخم",
         "مؤشر أسعار المستهلك", "أسعار المستهلك", "مؤشر أسعار المنتجين",
     ), 5),
-    TopicRule("employment", ("macro", "forex", "bonds"), (
+    TopicRule("employment", (
         "employment", "nonfarm payroll", "payrolls", "unemployment", "jobless claims",
         "البطالة", "معدل البطالة", "الوظائف", "الرواتب", "سوق العمل",
     ), 4),
-    TopicRule("economic_growth", ("macro", "equities", "forex"), (
+    TopicRule("economic_growth", (
         "gross domestic product", "gdp", "economic growth", "recession",
         "الناتج المحلي", "النمو الاقتصادي", "الركود الاقتصادي",
     ), 4),
-    TopicRule("regulatory", ("equities", "crypto", "other"), (
+    TopicRule("regulatory", (
         "securities and exchange commission", "regulatory", "enforcement", "lawsuit",
         "settlement", "approval", "investigation", "الرقابة المالية",
         "الهيئة العامة للرقابة المالية", "تنظيم السوق", "تحقيق", "غرامة", "موافقة",
     ), 4),
-    TopicRule("energy", ("energy", "commodities"), (
+    TopicRule("energy", (
         "crude oil", "oil prices", "opec", "natural gas", "energy supply", "petroleum",
         "eia", "النفط", "البترول", "الغاز الطبيعي", "أوبك", "إمدادات الطاقة",
     ), 3),
-    TopicRule("geopolitical", ("macro", "energy", "gold", "commodities"), (
+    TopicRule("geopolitical", (
         "sanctions", "geopolitical", "military conflict", "trade restrictions", "tariffs",
         "shipping disruption", "عقوبات", "توترات جيوسياسية", "نزاع عسكري",
         "قيود تجارية", "رسوم جمركية", "تعطل الشحن",
     ), 5),
-    TopicRule("corporate", ("equities",), (
+    TopicRule("corporate", (
         "earnings", "quarterly results", "merger", "acquisition", "dividend", "guidance",
         "share buyback", "الأرباح", "نتائج الأعمال", "اندماج", "استحواذ", "توزيعات الأرباح",
     ), 3),
@@ -93,11 +92,10 @@ def analyze_event(event: dict) -> dict:
     if any(term in text for term in URGENT_TERMS):
         priority = 5
     label = "high" if priority >= 5 else "medium" if priority >= 3 else "low"
-    inferred_markets = {market for rule in matched for market in rule.markets}
     return {
         "event_id": event["event_id"], "analysis_version": "rules-1.1",
         "topics": sorted({rule.topic for rule in matched}),
-        "markets": sorted(set(source_markets) | inferred_markets),
+        "markets": sorted(set(source_markets)),
         "editorial_priority": priority, "priority_label": label,
         "matched_terms": sorted(set(evidence)),
         "verification_status": event.get("verification_status", "pending"),
