@@ -1,0 +1,47 @@
+name: smart-global-markets-connection-check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health-check:
+    name: Verify authenticated Cloudflare Worker health endpoint
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate required configuration
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${OAUTH_WORKER_URL}" || -z "${BRIDGE_SECRET}" ]]; then
+            echo "::error::Required repository secrets are missing."
+            exit 1
+          fi
+          if [[ ! "${OAUTH_WORKER_URL}" =~ ^https://[^/]+/?$ ]]; then
+            echo "::error::OAUTH_WORKER_URL must be an HTTPS origin without a path."
+            exit 1
+          fi
+
+      - name: Call authenticated health endpoint
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --max-time 30 \
+            --request GET \
+            --header "Authorization: Bearer ${BRIDGE_SECRET}" \
+            "${OAUTH_WORKER_URL%/}/api/health")"
+          if [[ "${status}" != "200" ]]; then
+            echo "::error::Authenticated health check failed (HTTP ${status})."
+            exit 1
+          fi
+          echo "Authenticated Worker health check passed (HTTP 200)."
