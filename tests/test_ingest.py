@@ -31,6 +31,20 @@ class IngestionRunnerTests(unittest.TestCase):
             finally:
                 store.close()
 
+    def test_runner_is_idempotent_and_reports_duplicates(self):
+        with tempfile.TemporaryDirectory() as folder:
+            database = Path(folder) / "news.sqlite"
+            event = parse_feed_xml("federal_reserve", FEED)[0]
+            with patch("smart_news.ingest.fetch_many", return_value={
+                "federal_reserve": {"events": [event], "error": None}
+            }):
+                first = run_ingestion(database, ["federal_reserve"])
+                second = run_ingestion(database, ["federal_reserve"])
+            self.assertEqual(first["events_inserted"], 1)
+            self.assertEqual(second["events_inserted"], 0)
+            self.assertEqual(second["events_duplicate"], 1)
+            self.assertEqual(second["events_invalid"], 0)
+
     def test_runner_reports_source_failures_without_crashing(self):
         with tempfile.TemporaryDirectory() as folder:
             with patch("smart_news.ingest.fetch_many", return_value={
