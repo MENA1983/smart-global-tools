@@ -12,12 +12,15 @@ from pathlib import Path
 
 from .feeds import SOURCES, fetch_many
 from .store import NewsStore
+from .validation import validate_event
 
 
 def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> dict:
     selected = source_ids if source_ids is not None else sorted(SOURCES)
+    selected = list(dict.fromkeys(selected))
     results = fetch_many(selected)
     events = [event for item in results.values() for event in item["events"]]
+    invalid_events = sum(bool(validate_event(event)) for event in events)
     store = NewsStore(database)
     try:
         persistence = store.save_events(events)
@@ -30,6 +33,8 @@ def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> 
         "events_fetched": len(events),
         "events_inserted": persistence["inserted"],
         "events_skipped": persistence["skipped"],
+        "events_invalid": invalid_events,
+        "events_duplicate": persistence["skipped"] - invalid_events,
         "verification_policy": "all_ingested_events_remain_pending",
         "database_path": str(database),
     }
