@@ -16,7 +16,7 @@ The read-only GitHub Actions workflow measures:
 - Canonical and robots metadata.
 - Basic warnings for missing description or noindex.
 
-HTTP elapsed time is not Core Web Vitals and is not a measurement of real user experience.
+HTTP elapsed time is not Core Web Vitals and is not a measurement of real user experience. HTTP 429 from Blogger is reported as inconclusive/rate-limited, not as proof that the public site is down.
 
 ## Metrics requiring official connections
 - Google Analytics: users, sessions, engagement and traffic channels.
