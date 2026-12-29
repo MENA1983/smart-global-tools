@@ -36,6 +36,7 @@ def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> 
         "sources_failed": {key: item["error"] for key, item in results.items() if item["error"] is not None},
         "events_fetched": len(events),
         "events_inserted": persistence["inserted"],
+        "events_revised": persistence["revised"],
         "events_skipped": persistence["skipped"],
         "events_invalid": invalid_events,
         "events_invalid_reasons": invalid_reasons,
