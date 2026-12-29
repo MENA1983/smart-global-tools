@@ -18,7 +18,7 @@ This contract is the only supported first-stage payload from Smart to Mina-Tradi
 - `tags`: optional descriptive labels.
 
 ## Export policy
-Only `verified` records with valid URLs and timestamps are eligible for the bridge. A verified decision is recorded through the manual review gate and requires the original article URL plus evidence from at least one independent HTTPS registrable domain. The reviewer, reason, evidence URLs, and UTC decision time are retained in the review log. Pending and rejected records stay in Smart and are not exported. The bridge returns normalized news data only; it never emits orders, position sizing, buy/sell signals, or broker instructions.
+Only `verified` records with valid fields, an HTTPS source URL, and an HTTPS canonical article URL are eligible for the Smart-to-Trading bridge. HTTP-only records may remain available for editorial review inside Smart, but are never exported to Trading. A verified decision is recorded through the manual review gate and requires the original article URL plus evidence from at least one independent HTTPS registrable domain. The reviewer, reason, evidence URLs, and UTC decision time are retained in the review log. Pending and rejected records stay in Smart and are not exported. The bridge returns normalized news data only; it never emits orders, position sizing, buy/sell signals, or broker instructions.
 
 ## Source revisions and versioning
 - If the publisher changes content at the same canonical URL, Smart stores immutable previous/incoming snapshots and resets the current event to `pending`; previously verified content is no longer eligible for bridge export until reviewed again.
