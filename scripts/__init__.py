@@ -1,1 +1,1 @@
-"""Operational scripts for Smart Global Markets."""\n
+"""Operational scripts for Smart Global Markets."""
