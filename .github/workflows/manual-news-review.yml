@@ -97,13 +97,19 @@ jobs:
           PYTHONPATH: src
           SMART_NEWS_DATABASE: data/news.sqlite
         run: python -m smart_news.export_verified --database data/news.sqlite --output data/verified-events.json
-      - name: Upload reviewed archive and read-only bridge payload
+      - name: Export remaining pending review queue
+        env:
+          PYTHONPATH: src
+          SMART_NEWS_DATABASE: data/news.sqlite
+        run: python -m smart_news.export_queue --database data/news.sqlite --output data/pending-review-queue.json
+      - name: Upload reviewed archive, verified export, and pending queue
         uses: actions/upload-artifact@v4
         with:
           name: smart-reviewed-news-${{ github.run_id }}
           path: |
             data/news.sqlite
             data/verified-events.json
+            data/pending-review-queue.json
           if-no-files-found: error
           retention-days: 14
       - name: Save updated best-effort archive
