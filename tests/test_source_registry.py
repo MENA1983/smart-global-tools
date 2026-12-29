@@ -24,6 +24,11 @@ class SourceRegistryTests(unittest.TestCase):
             with self.subTest(source=source_id):
                 self.assertEqual(self.news_sources[source_id]["endpoint"], feed.feed_url)
 
+    def test_broad_macro_sources_do_not_claim_forex_or_bond_impact(self):
+        for source_id in ("federal_reserve", "federal_reserve_monetary", "ecb", "bis_media", "bls_cpi"):
+            with self.subTest(source=source_id):
+                self.assertEqual(SOURCES[source_id].markets, ("macro",))
+
     def test_discovery_only_arab_central_banks_are_not_ingested(self):
         for source_id in ("cbe", "sama", "cbuae"):
             with self.subTest(source=source_id):
