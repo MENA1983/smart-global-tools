@@ -4,7 +4,9 @@ from __future__ import annotations
 from contextlib import contextmanager
 import json
 import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 from typing import Iterable, Iterator
 
 from .validation import validate_event
@@ -103,10 +105,8 @@ class NewsStore:
             ).fetchone()
         return json.loads(row["payload_json"]) if row else None
 
-
     @staticmethod
     def _review_evidence_is_https(url: object) -> bool:
-        from urllib.parse import urlsplit
         if not isinstance(url, str) or not url or any(ord(ch) < 32 for ch in url):
             return False
         try:
