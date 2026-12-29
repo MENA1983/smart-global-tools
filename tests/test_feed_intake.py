@@ -66,6 +66,15 @@ class FeedIntakeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_feed_xml("sec", b"x" * 2_000_001, now=self.now)
 
+    def test_empty_html_headline_is_skipped_after_sanitization(self):
+        xml = b"""<rss><channel><item>
+        <title><![CDATA[<div><b></b></div>]]></title>
+        <link>https://example.gov/empty</link>
+        <pubDate>Tue, 29 Dec 2026 10:00:00 GMT</pubDate>
+        <description><![CDATA[<p><span></span></p>]]></description>
+        </item></channel></rss>"""
+        self.assertEqual(parse_feed_xml("sec", xml, now=self.now), [])
+
     def test_naive_ingestion_clock_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_feed_xml("sec", RSS, now=datetime(2026, 12, 29, 12, 0))
