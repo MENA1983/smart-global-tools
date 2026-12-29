@@ -15,6 +15,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, build_opener
 
 
 @dataclass(frozen=True)
@@ -145,7 +147,9 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
         clean_title = _plain_text(title, 500)
         link = _item_link(item)
         # Prefer the original publication timestamp over a later update timestamp.
-        published_raw = _child_text(item, "pubdate", "published", "issued", "updated", "date")
+        # updated is not a publication timestamp. If a publisher omits
+        # pubDate/published, do not relabel a later edit time as publication.
+        published_raw = _child_text(item, "pubdate", "published", "issued", "date")
         published = _parse_datetime(published_raw)
         summary_raw = _child_text(item, "description", "summary", "content", "encoded")
         summary = _plain_text(summary_raw) or clean_title
@@ -171,6 +175,34 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
     return events
 
 
+class _SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
+    """Reject redirects before urllib contacts a different host or port."""
+
+    def __init__(self, allowed_host: str, allowed_port: int = 443):
+        super().__init__()
+        self.allowed_host = allowed_host.lower()
+        self.allowed_port = allowed_port
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            target = urlsplit(newurl)
+            target_port = target.port or (443 if target.scheme.lower() == "https" else None)
+        except ValueError:
+            target = None
+            target_port = None
+        if (
+            target is None
+            or target.scheme.lower() != "https"
+            or target.hostname is None
+            or target.hostname.lower() != self.allowed_host
+            or target_port != self.allowed_port
+            or target.username is not None
+            or target.password is not None
+        ):
+            raise HTTPError(req.full_url, code, "redirect rejected by source host policy", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_source(source_id: str, *, timeout: float = 10.0, max_bytes: int = 2_000_000) -> list[dict]:
     """Fetch one allowlisted feed; redirects must remain on the original HTTPS host."""
     source = SOURCES.get(source_id)
@@ -180,13 +212,18 @@ def fetch_source(source_id: str, *, timeout: float = 10.0, max_bytes: int = 2_00
         raise ValueError("timeout must be between 1 and 30 seconds")
     if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or not 1024 <= max_bytes <= 2_000_000:
         raise ValueError("max_bytes must be between 1 KB and 2 MB")
-    original_host = urlsplit(source.feed_url).hostname
+    original = urlsplit(source.feed_url)
+    original_host = original.hostname
+    if original.scheme.lower() != "https" or not original_host or original.username or original.password:
+        raise ValueError("configured feed URL is not a safe HTTPS URL")
+    original_port = original.port or 443
     request = Request(source.feed_url, headers={
         "User-Agent": "SmartFinancialNewsCell/0.2 (+public RSS reader)",
         "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
     })
     try:
-        with urlopen(request, timeout=timeout) as response:
+        opener = build_opener(_SameHostHTTPSRedirectHandler(original_host, original_port))
+        with opener.open(request, timeout=timeout) as response:
             final_url = response.geturl()
             final = urlsplit(final_url)
             if final.scheme.lower() != "https" or final.hostname != original_host:
