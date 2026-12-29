@@ -40,6 +40,15 @@ def _is_aware_iso_datetime(value: object) -> bool:
     return parsed.tzinfo is not None and parsed.utcoffset() is not None
 
 
+
+
+def _valid_confidence(value: int | float) -> bool:
+    try:
+        return math.isfinite(value) and 0 <= value <= 1
+    except (OverflowError, TypeError, ValueError):
+        return False
+
+
 def validate_event(event: object) -> list[str]:
     """Return validation errors; malformed JSON-like values never raise."""
     if not isinstance(event, dict):
@@ -99,8 +108,7 @@ def validate_event(event: object) -> list[str]:
     if confidence is not None and (
         isinstance(confidence, bool)
         or not isinstance(confidence, (int, float))
-        or not math.isfinite(confidence)
-        or not 0 <= confidence <= 1
+        or not _valid_confidence(confidence)
     ):
         errors.append("confidence must be null (unassessed) or a finite number between 0 and 1")
 
