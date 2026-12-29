@@ -39,6 +39,17 @@ class NewsStore:
             connection.execute("CREATE INDEX IF NOT EXISTS idx_news_published ON news_events(published_at DESC)")
             connection.execute("CREATE INDEX IF NOT EXISTS idx_news_status ON news_events(verification_status)")
             connection.execute("""
+                CREATE TABLE IF NOT EXISTS news_event_revisions (
+                    revision_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL REFERENCES news_events(event_id),
+                    previous_payload_json TEXT NOT NULL,
+                    incoming_payload_json TEXT NOT NULL,
+                    previous_verification_status TEXT NOT NULL,
+                    detected_at TEXT NOT NULL
+                )
+            """)
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_news_revisions_event ON news_event_revisions(event_id, revision_id DESC)")
+            connection.execute("""
                 CREATE TABLE IF NOT EXISTS news_reviews (
                     review_id INTEGER PRIMARY KEY AUTOINCREMENT,
                     event_id TEXT NOT NULL REFERENCES news_events(event_id),
@@ -76,28 +87,79 @@ class NewsStore:
             self._memory_connection = None
 
     def save_events(self, events: Iterable[dict]) -> dict[str, int]:
-        """Insert valid events once; never overwrite an existing reviewed record."""
-        inserted = skipped = 0
+        """Insert new events and preserve changed source versions for human review."""
+        inserted = revised = skipped = 0
+        content_fields = (
+            "source", "title", "summary", "canonical_url", "published_at",
+            "source_updated_at", "language", "markets", "instruments",
+        )
         with self._connection() as connection:
             for event in events:
                 if validate_event(event):
                     skipped += 1
                     continue
-                cursor = connection.execute(
-                    """INSERT OR IGNORE INTO news_events
-                    (event_id, source_name, canonical_url, published_at, ingested_at,
-                     verification_status, payload_json)
-                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                encoded = json.dumps(event, ensure_ascii=False, sort_keys=True, allow_nan=False)
+                row = connection.execute(
+                    "SELECT payload_json, verification_status FROM news_events WHERE event_id = ?",
+                    (event["event_id"],),
+                ).fetchone()
+                if row is None:
+                    connection.execute(
+                        """INSERT INTO news_events
+                        (event_id, source_name, canonical_url, published_at, ingested_at,
+                         verification_status, payload_json)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                        (
+                            event["event_id"], event["source"]["name"], event["canonical_url"],
+                            event["published_at"], event["ingested_at"],
+                            event["verification_status"], encoded,
+                        ),
+                    )
+                    inserted += 1
+                    continue
+
+                previous = json.loads(row["payload_json"])
+                if all(previous.get(field) == event.get(field) for field in content_fields):
+                    # Ignore the new ingestion timestamp and preserve any human review state.
+                    skipped += 1
+                    continue
+
+                # A changed source record invalidates the old editorial decision.
+                # Keep both snapshots and return the current event to pending review.
+                revised_event = dict(event)
+                revised_event["verification_status"] = "pending"
+                revised_event["confidence"] = None
+                tags = revised_event.get("tags", [])
+                if isinstance(tags, list):
+                    revised_event["tags"] = sorted(set(
+                        tag for tag in tags
+                        if tag not in {"editorial_verified", "editorial_rejected"}
+                    ) | {"source_revision_review_required"})
+                revised_json = json.dumps(
+                    revised_event, ensure_ascii=False, sort_keys=True, allow_nan=False
+                )
+                detected_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+                connection.execute(
+                    """INSERT INTO news_event_revisions
+                    (event_id, previous_payload_json, incoming_payload_json,
+                     previous_verification_status, detected_at)
+                    VALUES (?, ?, ?, ?, ?)""",
+                    (event["event_id"], row["payload_json"], revised_json,
+                     row["verification_status"], detected_at),
+                )
+                connection.execute(
+                    """UPDATE news_events
+                    SET source_name = ?, canonical_url = ?, published_at = ?, ingested_at = ?,
+                        verification_status = 'pending', payload_json = ?
+                    WHERE event_id = ?""",
                     (
-                        event["event_id"], event["source"]["name"], event["canonical_url"],
-                        event["published_at"], event["ingested_at"],
-                        event["verification_status"],
-                        json.dumps(event, ensure_ascii=False, sort_keys=True, allow_nan=False),
+                        revised_event["source"]["name"], revised_event["canonical_url"],
+                        revised_event["published_at"], revised_event["ingested_at"],
+                        revised_json, revised_event["event_id"],
                     ),
                 )
-                inserted += cursor.rowcount
-                skipped += 1 - cursor.rowcount
-        return {"inserted": inserted, "skipped": skipped}
+                revised += 1
+        return {"inserted": inserted, "revised": revised, "skipped": skipped}
 
     def get_event(self, event_id: str) -> dict | None:
         with self._connection() as connection:
@@ -201,6 +263,23 @@ class NewsStore:
                  json.dumps(evidence_urls, ensure_ascii=False), reviewed_at),
             )
         return event
+
+    def revision_history(self, event_id: str) -> list[dict]:
+        """Return immutable before/after snapshots for source revisions."""
+        with self._connection() as connection:
+            rows = connection.execute(
+                """SELECT revision_id, previous_payload_json, incoming_payload_json,
+                          previous_verification_status, detected_at
+                   FROM news_event_revisions WHERE event_id = ? ORDER BY revision_id""",
+                (event_id,),
+            ).fetchall()
+        return [{
+            "revision_id": row["revision_id"],
+            "previous": json.loads(row["previous_payload_json"]),
+            "incoming": json.loads(row["incoming_payload_json"]),
+            "previous_verification_status": row["previous_verification_status"],
+            "detected_at": row["detected_at"],
+        } for row in rows]
 
     def review_history(self, event_id: str) -> list[dict]:
         with self._connection() as connection:
