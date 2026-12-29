@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from smart_news.bridge import export_verified_events
 from smart_news.feeds import parse_feed_xml
 from smart_news.store import NewsStore
 
@@ -65,7 +66,9 @@ class NewsStoreTests(unittest.TestCase):
         )
         self.assertEqual(reviewed["verification_status"], "verified")
         self.assertIsNone(reviewed["confidence"])
-        self.assertEqual(len(self.store.list_events(status="verified")), 1)
+        verified = self.store.list_events(status="verified")
+        self.assertEqual(len(verified), 1)
+        self.assertEqual(len(export_verified_events(verified)), 1)
         self.assertEqual(len(self.store.review_history(self.event["event_id"])), 1)
         with self.assertRaises(ValueError):
             self.store.review_event(
