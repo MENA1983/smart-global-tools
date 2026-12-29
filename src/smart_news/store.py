@@ -1,10 +1,11 @@
 """SQLite persistence for normalized Smart news events."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 import json
 import sqlite3
 from pathlib import Path
-from typing import Iterable
+from typing import Iterable, Iterator
 
 from .validation import validate_event
 
@@ -20,7 +21,7 @@ class NewsStore:
             self._memory_connection.row_factory = sqlite3.Row
         else:
             Path(self.database).parent.mkdir(parents=True, exist_ok=True)
-        with self._connect() as connection:
+        with self._connection() as connection:
             connection.execute("""
                 CREATE TABLE IF NOT EXISTS news_events (
                     event_id TEXT PRIMARY KEY,
@@ -42,6 +43,16 @@ class NewsStore:
         connection.row_factory = sqlite3.Row
         return connection
 
+    @contextmanager
+    def _connection(self) -> Iterator[sqlite3.Connection]:
+        connection = self._connect()
+        try:
+            with connection:
+                yield connection
+        finally:
+            if connection is not self._memory_connection:
+                connection.close()
+
     def close(self) -> None:
         """Close the persistent in-memory connection, if one is owned."""
         if self._memory_connection is not None:
@@ -51,7 +62,7 @@ class NewsStore:
     def save_events(self, events: Iterable[dict]) -> dict[str, int]:
         """Insert valid events once; never overwrite an existing reviewed record."""
         inserted = skipped = 0
-        with self._connect() as connection:
+        with self._connection() as connection:
             for event in events:
                 if validate_event(event):
                     skipped += 1
@@ -73,7 +84,7 @@ class NewsStore:
         return {"inserted": inserted, "skipped": skipped}
 
     def get_event(self, event_id: str) -> dict | None:
-        with self._connect() as connection:
+        with self._connection() as connection:
             row = connection.execute(
                 "SELECT payload_json FROM news_events WHERE event_id = ?", (event_id,)
             ).fetchone()
@@ -91,6 +102,6 @@ class NewsStore:
             params = (status,)
         query += " ORDER BY published_at DESC LIMIT ?"
         params += (limit,)
-        with self._connect() as connection:
+        with self._connection() as connection:
             rows = connection.execute(query, params).fetchall()
         return [json.loads(row["payload_json"]) for row in rows]
