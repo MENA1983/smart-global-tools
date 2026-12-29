@@ -6,7 +6,7 @@ Smart aims for broad financial coverage, but a headline is not trustworthy merel
 
 ## Official news and institutions
 
-The current RSS allowlist includes official sources from the Federal Reserve, ECB, SEC, U.S. BLS, BEA and EIA. The BIS media-release feed has now been added using the exact feed link published in the [official BIS RSS directory](https://www.bis.org/rss). Its live parser and ingestion test must pass before it is treated as operational.
+The current RSS allowlist includes official sources from the Federal Reserve, ECB, SEC, U.S. BLS, BEA and EIA. The BIS media-release feed has now been added using the exact feed link published in the [official BIS RSS directory](https://www.bis.org/rss). It passed a live GitHub Actions ingestion test on 2026-12-29 as part of a 9/9 source run with zero invalid events.
 
 The [ECB RSS directory](https://www.bankingsupervision.europa.eu/home/html/rss.en.html) lists official press releases, speeches, statistical releases, publications, legal acts and reference-rate feeds. The [ECB Data Portal](https://www.ecb.europa.eu/stats/accessing-our-data/html/index.sv.html) also exposes an SDMX 2.1 API for structured statistical data.
 
