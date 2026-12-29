@@ -19,38 +19,38 @@ class TopicRule:
 RULES = (
     TopicRule("central_bank_policy", ("macro", "forex", "bonds", "gold"), (
         "interest rate", "rate decision", "monetary policy", "federal reserve",
-        "fomc", "ecb", "central bank", "policy statement", "rate hike", "rate cut",
+        "fomc", "ecb", "central bank", "policy statement", "rate hike", "rate cut", "سعر الفائدة", "أسعار الفائدة", "قرار الفائدة", "السياسة النقدية", "البنك المركزي", "الاحتياطي الفيدرالي", "الفيدرالي", "المركزي الأوروبي", "رفع الفائدة", "خفض الفائدة",
     ), 5),
     TopicRule("inflation", ("macro", "forex", "bonds", "gold"), (
-        "inflation", "consumer price", "cpi", "producer price", "ppi",
+        "inflation", "consumer price", "cpi", "producer price", "ppi", "التضخم", "مؤشر أسعار المستهلك", "أسعار المستهلك", "مؤشر أسعار المنتجين",
     ), 5),
     TopicRule("employment", ("macro", "forex", "bonds"), (
-        "employment", "nonfarm payroll", "payrolls", "unemployment", "jobless claims",
+        "employment", "nonfarm payroll", "payrolls", "unemployment", "jobless claims", "البطالة", "معدل البطالة", "الوظائف", "الرواتب", "سوق العمل",
     ), 4),
     TopicRule("economic_growth", ("macro", "equities", "forex"), (
-        "gross domestic product", "gdp", "economic growth", "recession",
+        "gross domestic product", "gdp", "economic growth", "recession", "الناتج المحلي", "النمو الاقتصادي", "الركود الاقتصادي",
     ), 4),
     TopicRule("regulatory", ("equities", "crypto", "other"), (
         "securities and exchange commission", "regulatory", "enforcement",
-        "lawsuit", "settlement", "approval", "investigation",
+        "lawsuit", "settlement", "approval", "investigation", "الرقابة المالية", "الهيئة العامة للرقابة المالية", "تنظيم السوق", "تحقيق", "غرامة", "موافقة",
     ), 4),
     TopicRule("energy", ("energy", "commodities"), (
         "crude oil", "oil prices", "opec", "natural gas", "energy supply",
-        "petroleum", "eia",
+        "petroleum", "eia", "النفط", "البترول", "الغاز الطبيعي", "أوبك", "إمدادات الطاقة",
     ), 3),
     TopicRule("geopolitical", ("macro", "energy", "gold", "commodities"), (
         "sanctions", "geopolitical", "military conflict", "trade restrictions",
-        "tariffs", "shipping disruption",
+        "tariffs", "shipping disruption", "عقوبات", "توترات جيوسياسية", "نزاع عسكري", "قيود تجارية", "رسوم جمركية", "تعطل الشحن",
     ), 5),
     TopicRule("corporate", ("equities",), (
         "earnings", "quarterly results", "merger", "acquisition", "dividend",
-        "guidance", "share buyback",
+        "guidance", "share buyback", "الأرباح", "نتائج الأعمال", "اندماج", "استحواذ", "توزيعات الأرباح",
     ), 3),
 )
 
 URGENT_TERMS = (
     "emergency", "unscheduled", "suspends trading", "bank failure",
-    "default", "market closure", "emergency meeting",
+    "default", "market closure", "emergency meeting", "قرار طارئ", "اجتماع طارئ", "تعليق التداول", "إفلاس بنك",
 )
 
 
