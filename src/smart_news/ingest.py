@@ -21,12 +21,9 @@ def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> 
     selected = list(dict.fromkeys(selected))
     results = fetch_many(selected)
     events = [event for item in results.values() for event in item["events"]]
-    validation_errors = [error for event in events for error in validate_event(event)]
-    invalid_event_ids = {
-        event.get("event_id") for event in events
-        if validate_event(event)
-    }
-    invalid_events = len(invalid_event_ids)
+    validation_results = [validate_event(event) for event in events]
+    validation_errors = [error for errors in validation_results for error in errors]
+    invalid_events = sum(bool(errors) for errors in validation_results)
     invalid_reasons = dict(Counter(error.split(" ", 1)[0] for error in validation_errors))
     store = NewsStore(database)
     try:
