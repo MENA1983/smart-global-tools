@@ -1,0 +1,90 @@
+name: Manual Smart news review
+
+on:
+  workflow_dispatch:
+    inputs:
+      event_id:
+        description: "Exact pending event ID"
+        required: true
+        type: string
+      decision:
+        description: "Editorial decision"
+        required: true
+        type: choice
+        options:
+          - verified
+          - rejected
+      reviewer:
+        description: "Reviewer identifier"
+        required: true
+        type: string
+      reason:
+        description: "Reason for the decision"
+        required: true
+        type: string
+      evidence_urls:
+        description: "Evidence URLs, one HTTPS URL per line. Verified requires the original article plus an independent domain."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smart-news-database
+  cancel-in-progress: false
+
+jobs:
+  manual-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Restore latest best-effort archive
+        uses: actions/cache/restore@v4
+        with:
+          path: data/news.sqlite
+          key: smart-news-archive-${{ github.run_id }}
+          restore-keys: |
+            smart-news-archive-
+      - name: Record explicit human review decision
+        env:
+          PYTHONPATH: src
+          SMART_NEWS_DATABASE: data/news.sqlite
+          EVENT_ID: ${{ inputs.event_id }}
+          DECISION: ${{ inputs.decision }}
+          REVIEWER: ${{ inputs.reviewer }}
+          REVIEW_REASON: ${{ inputs.reason }}
+          EVIDENCE_URLS: ${{ inputs.evidence_urls }}
+        run: |
+          python -m smart_news.review \
+            --database "$SMART_NEWS_DATABASE" \
+            --event-id "$EVENT_ID" \
+            --decision "$DECISION" \
+            --reviewer "$REVIEWER" \
+            --reason "$REVIEW_REASON" \
+            --evidence-urls "$EVIDENCE_URLS"
+      - name: Export verified events only
+        env:
+          PYTHONPATH: src
+          SMART_NEWS_DATABASE: data/news.sqlite
+        run: python -m smart_news.export_verified --database data/news.sqlite --output data/verified-events.json
+      - name: Upload reviewed archive and read-only bridge payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-reviewed-news-${{ github.run_id }}
+          path: |
+            data/news.sqlite
+            data/verified-events.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Save updated best-effort archive
+        uses: actions/cache/save@v4
+        with:
+          path: data/news.sqlite
+          key: smart-news-archive-${{ github.run_id }}
