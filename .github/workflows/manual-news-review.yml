@@ -14,10 +14,6 @@ on:
         options:
           - verified
           - rejected
-      reviewer:
-        description: "Reviewer identifier"
-        required: true
-        type: string
       reason:
         description: "Reason for the decision"
         required: true
@@ -58,7 +54,7 @@ jobs:
           SMART_NEWS_DATABASE: data/news.sqlite
           EVENT_ID: ${{ inputs.event_id }}
           DECISION: ${{ inputs.decision }}
-          REVIEWER: ${{ inputs.reviewer }}
+          REVIEWER: ${{ github.actor }}
           REVIEW_REASON: ${{ inputs.reason }}
           EVIDENCE_URLS: ${{ inputs.evidence_urls }}
         run: |
