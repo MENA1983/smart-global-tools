@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  public-read-only-check:
+  parser-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -30,5 +30,17 @@ jobs:
           python-version: "3.11"
       - name: Run metadata parser tests
         run: python -m unittest discover -s tests -p 'test_site_health.py' -v
+
+  public-read-only-check:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Check public Blogger pages
         run: python scripts/site_health.py
