@@ -90,6 +90,8 @@ def validate_event(event: object) -> list[str]:
     for field in ("published_at", "ingested_at"):
         if not _is_aware_iso_datetime(event.get(field)):
             errors.append(f"{field} must be a timezone-aware ISO-8601 datetime")
+    if "source_updated_at" in event and not _is_aware_iso_datetime(event["source_updated_at"]):
+        errors.append("source_updated_at must be a timezone-aware ISO-8601 datetime")
 
     markets = event.get("markets")
     if not isinstance(markets, list) or not markets:
@@ -119,7 +121,7 @@ def validate_event(event: object) -> list[str]:
         ):
             errors.append(f"{optional_list} must be a list of non-empty strings")
 
-    unknown = set(event) - required - {"instruments", "tags"}
+    unknown = set(event) - required - {"instruments", "tags", "source_updated_at"}
     if unknown:
         errors.append("unknown fields: " + ", ".join(sorted(map(str, unknown))))
 
