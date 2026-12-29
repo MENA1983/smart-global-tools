@@ -29,7 +29,7 @@
 
 ## What is not yet complete
 1. **Durable production storage:** Actions cache/artifacts are best-effort and retention-limited. They are not a guaranteed database. A persistent database/service requires a deliberate hosting decision and verified free-tier terms.
-2. **Independent verification and revisions:** a manual evidence-based review gate exists. Changed title/summary/source timestamps for an existing canonical URL are archived and returned to pending review. Automatic detection of feed removals, publisher retractions outside retained feeds, and cross-source claim matching remain unimplemented.
+2. **Independent verification and revisions:** a manual evidence-based review gate exists. Changed source content (such as title or summary) for an existing canonical URL is archived and returned to pending review; publisher update timestamps are stored separately and do not by themselves revoke verification. Automatic detection of feed removals, publisher retractions outside retained feeds, and cross-source claim matching remain unimplemented.
 3. **Arabic and regional feeds:** Egyptian and Arab official sources must be validated individually for stable endpoints, licensing, parser behavior and update behavior before inclusion.
 4. **Market prices and macro time series:** no live FX or crypto prices are represented as connected. Each provider needs a separate adapter, timestamps, delay labels, licensing review and fixture/live tests.
 5. **Mina-Trading-Lab connection:** the export helper is read-only, but no authenticated consumer handshake or end-to-end receipt test has been completed.
