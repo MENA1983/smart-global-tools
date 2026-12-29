@@ -128,7 +128,7 @@ class NewsStore:
         """Record a manual editorial decision; verification requires two domains."""
         if not isinstance(event_id, str) or not event_id.strip():
             raise ValueError("event_id must be a non-empty string")
-        if decision not in {"verified", "rejected"}:
+        if not isinstance(decision, str) or decision not in {"verified", "rejected"}:
             raise ValueError("decision must be verified or rejected")
         if not isinstance(reviewer, str) or not reviewer.strip() or len(reviewer) > 120:
             raise ValueError("reviewer must be a non-empty string up to 120 characters")
@@ -138,9 +138,9 @@ class NewsStore:
             raise ValueError("at least one HTTPS evidence URL is required")
         if any(not self._review_evidence_is_https(url) for url in evidence_urls):
             raise ValueError("all evidence URLs must be valid HTTPS URLs")
+        if len(set(evidence_urls)) != len(evidence_urls):
+            raise ValueError("evidence URLs must not contain duplicates")
         hosts = {urlsplit(url).hostname for url in evidence_urls}
-        if len(hosts) != len(evidence_urls):
-            raise ValueError("evidence URLs must not contain duplicate entries")
         if decision == "verified":
             if len(hosts) < 2:
                 raise ValueError("verification requires evidence from at least two independent domains")
