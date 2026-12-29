@@ -11,7 +11,7 @@ This contract is the only supported first-stage payload from Smart to Mina-Tradi
 - `published_at`, `ingested_at`: timezone-aware ISO-8601 timestamps. `published_at` must be the publisher's publication time; an Atom `updated` timestamp is never substituted.
 - `source_updated_at`: optional publisher-provided update timestamp, stored separately from publication time.
 - `language`: BCP-47-like language tag, e.g. `en` or `ar-EG`.
-- `markets`: controlled market labels such as `forex`, `equities`, `crypto`, `gold`, `commodities`, `macro`.
+- `markets`: controlled source/topic classification labels such as `forex`, `equities`, `crypto`, `gold`, `commodities`, `macro`. These are not claims that a specific asset was affected or that a price will move; only assign a narrow category supported by the source.
 - `instruments`: optional symbols or instrument names.
 - `verification_status`: `pending`, `verified`, or `rejected`.
 - `confidence`: nullable. It must remain `null` until a documented and calibrated verification assessment exists. It is never the probability of a price move or market direction.
