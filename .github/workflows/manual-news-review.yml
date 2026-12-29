@@ -23,6 +23,14 @@ on:
         required: true
         type: string
 
+  pull_request:
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/review.py"
+      - "src/smart_news/store.py"
+      - "src/smart_news/export_verified.py"
+      - "tests/test_news_store.py"
+
 permissions:
   contents: read
 
