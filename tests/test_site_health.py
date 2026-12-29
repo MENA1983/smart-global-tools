@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from scripts.site_health import parse_metadata
+from scripts.site_health import inspect_page, parse_metadata
 
 
 class SiteHealthTests(unittest.TestCase):
@@ -22,6 +23,14 @@ class SiteHealthTests(unittest.TestCase):
         self.assertEqual(result["title"], "")
         self.assertEqual(result["description"], "")
         self.assertEqual(result["canonical"], "")
+
+    @patch("scripts.site_health.fetch", return_value=(429, 0.2, b"rate limited"))
+    def test_http_429_is_inconclusive_not_site_down(self, mocked_fetch):
+        result = inspect_page("https://example.com")
+        self.assertEqual(result["health_state"], "inconclusive")
+        self.assertEqual(result["status"], 429)
+        self.assertEqual(result["failures"], [])
+        self.assertIn("http_rate_limited_429_inconclusive", result["warnings"])
 
 
 if __name__ == "__main__":
