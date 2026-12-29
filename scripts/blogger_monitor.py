@@ -92,6 +92,8 @@ def _fetch(url: str, max_bytes: int) -> tuple[int, float, bytes, str]:
 
 def inspect_page(url: str) -> dict:
     status, elapsed, body, final_url = _fetch(url, MAX_PAGE_BYTES)
+    if not final_url.startswith(f"https://{BLOG_HOST}/"):
+        raise RuntimeError(f"{url}: redirect_left_approved_blog_host")
     parser = MetadataParser()
     parser.feed(body.decode("utf-8", errors="replace"))
     metadata = parser.result()
@@ -184,6 +186,8 @@ def parse_public_posts(xml_text: str, limit: int = 50) -> list[dict[str, str]]:
 
 def inspect_posts_feed() -> dict:
     status, elapsed, body, final_url = _fetch(FEED_URL, MAX_FEED_BYTES)
+    if not final_url.startswith(f"https://{BLOG_HOST}/"):
+        raise RuntimeError(f"{FEED_URL}: redirect_left_approved_blog_host")
     if status == 429:
         return {
             "url": FEED_URL, "final_url": final_url, "status": status,
