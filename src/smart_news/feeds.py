@@ -200,9 +200,16 @@ def fetch_source(source_id: str, *, timeout: float = 10.0, max_bytes: int = 2_00
     return parse_feed_xml(source_id, payload)
 
 
-def fetch_many(source_ids: Iterable[str]) -> dict[str, list[dict]]:
-    """Fetch selected configured sources independently; errors remain source-scoped."""
-    results: dict[str, list[dict]] = {}
+def fetch_many(source_ids: Iterable[str]) -> dict[str, dict[str, object]]:
+    """Fetch sources independently so one provider outage does not stop the batch.
+
+    Each result has either events or a safe error string. Network exceptions are
+    deliberately not copied verbatim because they may contain URLs or details.
+    """
+    results: dict[str, dict[str, object]] = {}
     for source_id in source_ids:
-        results[source_id] = fetch_source(source_id)
+        try:
+            results[source_id] = {"events": fetch_source(source_id), "error": None}
+        except (RuntimeError, ValueError) as exc:
+            results[source_id] = {"events": [], "error": str(exc)}
     return results
