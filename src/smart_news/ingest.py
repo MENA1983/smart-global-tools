@@ -6,6 +6,7 @@ verify, or export news; all ingested events remain pending.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import os
 from pathlib import Path
@@ -20,7 +21,13 @@ def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> 
     selected = list(dict.fromkeys(selected))
     results = fetch_many(selected)
     events = [event for item in results.values() for event in item["events"]]
-    invalid_events = sum(bool(validate_event(event)) for event in events)
+    validation_errors = [error for event in events for error in validate_event(event)]
+    invalid_event_ids = {
+        event.get("event_id") for event in events
+        if validate_event(event)
+    }
+    invalid_events = len(invalid_event_ids)
+    invalid_reasons = dict(Counter(error.split(" ", 1)[0] for error in validation_errors))
     store = NewsStore(database)
     try:
         persistence = store.save_events(events)
@@ -34,6 +41,7 @@ def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> 
         "events_inserted": persistence["inserted"],
         "events_skipped": persistence["skipped"],
         "events_invalid": invalid_events,
+        "events_invalid_reasons": invalid_reasons,
         "events_duplicate": persistence["skipped"] - invalid_events,
         "verification_policy": "all_ingested_events_remain_pending",
         "database_path": str(database),
