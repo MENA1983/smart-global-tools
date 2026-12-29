@@ -1,4 +1,3 @@
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +18,7 @@ class NewsStoreTests(unittest.TestCase):
         self.event = parse_feed_xml("federal_reserve", FEED)[0]
 
     def tearDown(self):
+        self.store.close()
         self.temp.cleanup()
 
     def test_insert_and_read_event(self):
@@ -34,8 +34,7 @@ class NewsStoreTests(unittest.TestCase):
         self.assertEqual(self.store.get_event(self.event["event_id"])["title"], "Rates update")
 
     def test_invalid_event_is_skipped(self):
-        result = self.store.save_events([{"event_id": "bad"}])
-        self.assertEqual(result, {"inserted": 0, "skipped": 1})
+        self.assertEqual(self.store.save_events([{"event_id": "bad"}]), {"inserted": 0, "skipped": 1})
 
     def test_status_filter_and_limit(self):
         self.store.save_events([self.event])
@@ -44,9 +43,19 @@ class NewsStoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.list_events(limit=0)
 
-    def test_invalid_status_is_rejected(self):
-        with self.assertRaises(ValueError):
-            self.store.list_events(status="published")
+    def test_invalid_status_is_rejected_without_type_error(self):
+        for status in ([], {}, 4):
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                self.store.list_events(status=status)
+
+    def test_in_memory_database_persists_across_operations(self):
+        store = NewsStore(":memory:")
+        try:
+            self.assertEqual(store.save_events([self.event]), {"inserted": 1, "skipped": 0})
+            self.assertEqual(store.get_event(self.event["event_id"]), self.event)
+            self.assertEqual(len(store.list_events()), 1)
+        finally:
+            store.close()
 
 
 if __name__ == "__main__":
