@@ -79,20 +79,26 @@ def fetch(url: str) -> tuple[int, float, bytes]:
 
 def inspect_page(url: str) -> dict:
     status, elapsed, body = fetch(url)
-    metadata = parse_metadata(body.decode("utf-8", errors="replace"))
     failures, warnings = [], []
-    if status != 200:
-        failures.append(f"http_status_{status}")
-    if not metadata["title"]:
-        failures.append("missing_title")
-    if not metadata["description"]:
-        warnings.append("missing_meta_description")
+    # Blogger may throttle cloud-runner requests. A 429 is inconclusive, not
+    # evidence that ordinary visitors cannot reach the page.
+    if status == 429:
+        metadata = {"title": "", "description": "", "canonical": "", "robots": ""}
+        warnings.append("http_rate_limited_429_inconclusive")
+    else:
+        metadata = parse_metadata(body.decode("utf-8", errors="replace"))
+        if status != 200:
+            failures.append(f"http_status_{status}")
+        if not metadata["title"]:
+            failures.append("missing_title")
+        if not metadata["description"]:
+            warnings.append("missing_meta_description")
     if len(body) > MAX_BYTES:
         failures.append("html_exceeded_2mb_inspection_limit")
     if metadata["robots"] and "noindex" in metadata["robots"].lower():
         warnings.append("robots_noindex_present")
     return {
-        "url": url, "status": status, "elapsed_seconds": round(elapsed, 3),
+        "url": url, "status": status, "health_state": "inconclusive" if status == 429 else ("healthy" if not failures else "unhealthy"), "elapsed_seconds": round(elapsed, 3),
         "html_bytes": len(body), "title": metadata["title"],
         "description_present": bool(metadata["description"]),
         "canonical": metadata["canonical"], "robots": metadata["robots"],
