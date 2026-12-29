@@ -35,6 +35,18 @@ class NewsStore:
             """)
             connection.execute("CREATE INDEX IF NOT EXISTS idx_news_published ON news_events(published_at DESC)")
             connection.execute("CREATE INDEX IF NOT EXISTS idx_news_status ON news_events(verification_status)")
+            connection.execute("""
+                CREATE TABLE IF NOT EXISTS news_reviews (
+                    review_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL REFERENCES news_events(event_id),
+                    decision TEXT NOT NULL CHECK (decision IN ('verified', 'rejected')),
+                    reviewer TEXT NOT NULL,
+                    reason TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    reviewed_at TEXT NOT NULL
+                )
+            """)
+            connection.execute("CREATE INDEX IF NOT EXISTS idx_news_reviews_event ON news_reviews(event_id, review_id DESC)")
 
     def _connect(self) -> sqlite3.Connection:
         if self._memory_connection is not None:
@@ -47,6 +59,7 @@ class NewsStore:
     def _connection(self) -> Iterator[sqlite3.Connection]:
         connection = self._connect()
         try:
+            connection.execute("PRAGMA foreign_keys = ON")
             with connection:
                 yield connection
         finally:
@@ -89,6 +102,90 @@ class NewsStore:
                 "SELECT payload_json FROM news_events WHERE event_id = ?", (event_id,)
             ).fetchone()
         return json.loads(row["payload_json"]) if row else None
+
+
+    @staticmethod
+    def _review_evidence_is_https(url: object) -> bool:
+        from urllib.parse import urlsplit
+        if not isinstance(url, str) or not url or any(ord(ch) < 32 for ch in url):
+            return False
+        try:
+            parsed = urlsplit(url)
+            _ = parsed.port
+            return parsed.scheme.lower() == "https" and bool(parsed.hostname) and parsed.username is None and parsed.password is None
+        except ValueError:
+            return False
+
+    def review_event(
+        self,
+        event_id: str,
+        *,
+        decision: str,
+        reviewer: str,
+        reason: str,
+        evidence_urls: list[str],
+    ) -> dict:
+        """Record a manual editorial decision; verification requires two domains."""
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event_id must be a non-empty string")
+        if decision not in {"verified", "rejected"}:
+            raise ValueError("decision must be verified or rejected")
+        if not isinstance(reviewer, str) or not reviewer.strip() or len(reviewer) > 120:
+            raise ValueError("reviewer must be a non-empty string up to 120 characters")
+        if not isinstance(reason, str) or not reason.strip() or len(reason) > 2000:
+            raise ValueError("reason must be a non-empty string up to 2000 characters")
+        if not isinstance(evidence_urls, list) or not evidence_urls:
+            raise ValueError("at least one HTTPS evidence URL is required")
+        if any(not self._review_evidence_is_https(url) for url in evidence_urls):
+            raise ValueError("all evidence URLs must be valid HTTPS URLs")
+        hosts = {urlsplit(url).hostname for url in evidence_urls}
+        if len(hosts) != len(evidence_urls):
+            raise ValueError("evidence URLs must not contain duplicate entries")
+        if decision == "verified":
+            if len(hosts) < 2:
+                raise ValueError("verification requires evidence from at least two independent domains")
+        reviewed_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        with self._connection() as connection:
+            row = connection.execute(
+                "SELECT payload_json FROM news_events WHERE event_id = ?", (event_id,)
+            ).fetchone()
+            if row is None:
+                raise KeyError("event_id not found")
+            event = json.loads(row["payload_json"])
+            if event.get("verification_status") != "pending":
+                raise ValueError("only pending events can receive a first review decision")
+            if decision == "verified" and event.get("canonical_url") not in evidence_urls:
+                raise ValueError("verified evidence must include the original article URL")
+            event["verification_status"] = decision
+            tags = event.get("tags", [])
+            if isinstance(tags, list):
+                review_tag = "editorial_verified" if decision == "verified" else "editorial_rejected"
+                event["tags"] = sorted(set(tags + [review_tag]))
+            connection.execute(
+                "UPDATE news_events SET verification_status = ?, payload_json = ? WHERE event_id = ?",
+                (decision, json.dumps(event, ensure_ascii=False, sort_keys=True, allow_nan=False), event_id),
+            )
+            connection.execute(
+                """INSERT INTO news_reviews
+                (event_id, decision, reviewer, reason, evidence_json, reviewed_at)
+                VALUES (?, ?, ?, ?, ?, ?)""",
+                (event_id, decision, reviewer.strip(), reason.strip(),
+                 json.dumps(evidence_urls, ensure_ascii=False), reviewed_at),
+            )
+        return event
+
+    def review_history(self, event_id: str) -> list[dict]:
+        with self._connection() as connection:
+            rows = connection.execute(
+                """SELECT decision, reviewer, reason, evidence_json, reviewed_at
+                FROM news_reviews WHERE event_id = ? ORDER BY review_id""",
+                (event_id,),
+            ).fetchall()
+        return [{
+            "decision": row["decision"], "reviewer": row["reviewer"],
+            "reason": row["reason"], "evidence_urls": json.loads(row["evidence_json"]),
+            "reviewed_at": row["reviewed_at"],
+        } for row in rows]
 
     def list_events(self, *, status: str | None = None, limit: int = 100) -> list[dict]:
         if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 1000:
