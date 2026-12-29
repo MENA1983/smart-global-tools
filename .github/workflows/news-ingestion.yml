@@ -1,6 +1,8 @@
 name: Smart financial news ingestion
 
 on:
+  push:
+    branches: ['fix/**']
   workflow_dispatch:
   schedule:
     - cron: "17 */6 * * *"
