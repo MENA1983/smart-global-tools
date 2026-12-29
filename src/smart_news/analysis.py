@@ -31,7 +31,7 @@ RULES = (
         "gross domestic product", "gdp", "economic growth", "recession",
     ), 4),
     TopicRule("regulatory", ("equities", "crypto", "other"), (
-        "sec", "securities and exchange commission", "regulatory", "enforcement",
+        "securities and exchange commission", "regulatory", "enforcement",
         "lawsuit", "settlement", "approval", "investigation",
     ), 4),
     TopicRule("energy", ("energy", "commodities"), (
