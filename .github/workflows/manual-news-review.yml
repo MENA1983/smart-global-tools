@@ -29,7 +29,9 @@ on:
       - "src/smart_news/review.py"
       - "src/smart_news/store.py"
       - "src/smart_news/export_verified.py"
+      - "src/smart_news/export_queue.py"
       - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
 
 permissions:
   contents: read
@@ -56,6 +58,10 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_news_store.py' -v
+      - name: Test pending review queue export
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_export_queue.py' -v
 
   manual-review:
     if: github.event_name == 'workflow_dispatch'
