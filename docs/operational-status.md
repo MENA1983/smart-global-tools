@@ -14,16 +14,28 @@
 - Ingestion artifacts include a compact pending-review queue with event IDs, source, article URL, publication time, language, and markets.
 - GitHub Actions workflows schedule ingestion every six hours and read-only public Blogger health checks daily.
 - Site metadata parsing no longer depends on HTML attribute order.
+- Added the official BIS media-release RSS endpoint to the allowlist, based on the feed link published in the BIS official RSS directory.
+- Added a machine-readable source registry that distinguishes active feeds, discovery-only official pages/data APIs, and market-data candidates requiring terms/live tests.
+- Added a strict source verification policy covering primary-source authority, genuinely independent corroboration, stale data, corrections, reuse rights, and the read-only Smart-to-Mina-Trading-Lab boundary.
+
+## Latest source expansion
+- Existing allowlist before this change: 8 official US/EU sources.
+- New allowlist entry: BIS media releases (`https://www.bis.org/doclist/all_pressrels.rss`).
+- The BIS feed is linked by the official BIS RSS directory, but its live parse/ingestion result on the new commit is pending the current GitHub Actions run.
+- CBE, SAMA and CBUAE official pages are recorded as discovery-only; no unverified HTML scraper or guessed RSS endpoint was added.
+- IMF SDMX Central is recorded correctly as data-registry notifications, not general IMF newsroom coverage.
+- World Bank WDI is recorded as a structured macro-data API, not a news feed.
+- Binance and Kraken public endpoints are only market-data candidates; no crypto price feed is represented as live or connected yet.
 
 ## What is not yet complete
 1. **Durable production storage:** Actions cache/artifacts are best-effort and retention-limited. They are not a guaranteed database. A persistent database/service requires a deliberate hosting decision and verified free-tier terms.
 2. **Independent verification:** a manual evidence-based review gate now exists. Automated cross-source claim matching and corrections tracking remain unimplemented; all new feed items remain pending until a human dispatches a review.
-3. **Arabic and regional feeds:** the current registry is primarily official US/EU English sources. Egyptian and Arab official sources must be validated individually for stable feeds, licensing, and update behavior before inclusion.
-4. **Market prices and macro time series:** no live prices are represented as connected. Each provider needs a separate adapter, timestamps, delay labels, licensing review, and fixture tests.
+3. **Arabic and regional feeds:** Egyptian and Arab official sources must be validated individually for stable endpoints, licensing, parser behavior and update behavior before inclusion.
+4. **Market prices and macro time series:** no live FX or crypto prices are represented as connected. Each provider needs a separate adapter, timestamps, delay labels, licensing review and fixture/live tests.
 5. **Mina-Trading-Lab connection:** the export helper is read-only, but no authenticated consumer handshake or end-to-end receipt test has been completed.
-6. **Blogger/Meta lifecycle:** current evidence covers health checks and one draft/unpublished create operation. Read-back, idempotency, update, delete, and audit lifecycle are not complete.
+6. **Blogger/Meta lifecycle:** current clients are read-only; draft, read-back, idempotency, update and publication lifecycle are not complete.
 7. **External Cloudflare Worker source:** it is not in this repository. It must be supplied through an authorized private source or versioned deployment repository before it can be audited or maintained here.
-8. **Website analytics:** public HTTP checks do not expose visitors, Search Console impressions, click-through rate, Core Web Vitals, or revenue. Those require read-only official integrations and explicit account connection.
+8. **Website analytics:** public HTTP checks do not expose visitors, Search Console impressions, click-through rate, Core Web Vitals or revenue. Those require read-only official integrations and explicit account connection.
 9. **Production newsroom interface:** the public Blogger site still needs a separately approved content and theme migration. This branch does not publish or alter the public site.
 10. **Paper-trading journal:** not implemented; live trading remains outside Smart.
 
