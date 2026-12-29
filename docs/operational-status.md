@@ -21,7 +21,7 @@
 ## Latest source expansion
 - Existing allowlist before this change: 8 official US/EU sources.
 - New allowlist entry: BIS media releases (`https://www.bis.org/doclist/all_pressrels.rss`).
-- The BIS feed is linked by the official BIS RSS directory, but its live parse/ingestion result on the new commit is pending the current GitHub Actions run.
+- The BIS feed is linked by the official BIS RSS directory and passed live ingestion on 2026-12-29. The 9-source batch fetched 178 items with 0 source failures and 0 invalid events; all 178 were duplicates of the existing archive in this run.
 - CBE, SAMA and CBUAE official pages are recorded as discovery-only; no unverified HTML scraper or guessed RSS endpoint was added.
 - IMF SDMX Central is recorded correctly as data-registry notifications, not general IMF newsroom coverage.
 - World Bank WDI is recorded as a structured macro-data API, not a news feed.
