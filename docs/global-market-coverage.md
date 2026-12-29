@@ -1,122 +1,49 @@
-# Global Financial Coverage Blueprint
+# Global Financial Coverage
 
-Last reviewed: 2026-12-29
+## Coverage principle
 
-## Product objective
+Smart aims for broad financial coverage, but a headline is not trustworthy merely because it appears online. The source registry and verification policy govern every connector. See [Source Verification Policy](source-verification-policy.md) and [machine-readable source registry](../config/source-registry.json).
 
-Build Smart Global Markets into a multilingual global financial newsroom and market-information platform. Coverage is global and multi-asset; ingestion is phased and evidence-led. "All currencies" means a maintained currency universe and relevant pairs, not a claim that every currency has a liquid or continuously traded market.
+## Official news and institutions
 
-## Editorial desks and coverage
+The current RSS allowlist includes official sources from the Federal Reserve, ECB, SEC, U.S. BLS, BEA and EIA. The BIS media-release feed has now been added using the exact feed link published in the [official BIS RSS directory](https://www.bis.org/rss). It passed a live GitHub Actions ingestion test on 2026-12-29 as part of a 9/9 source run with zero invalid events.
 
-### 1. Digital assets and blockchain
-- Major assets: BTC, ETH, BNB, SOL, XRP, ADA, DOGE, TRX, TON, and other assets selected by transparent market-cap/liquidity rules.
-- Stablecoins: USD-pegged and non-USD stablecoins; reserves, attestations, depegs, issuer risk, regulation and redemption events.
-- Centralized exchanges: listings/delistings, outages, custody, proof-of-reserves disclosures, market structure and enforcement actions.
-- Decentralized finance: lending, borrowing, DEXs, liquidity, TVL, liquidations, governance, exploits and protocol upgrades.
-- Networks and infrastructure: Bitcoin, Ethereum, Solana, BNB Chain, L2s, bridges, validators, fees, forks and outages.
-- Institutional flows: spot/futures ETFs and ETPs, fund flows when sourced, custody, tokenization and institutional adoption.
-- Derivatives and risk: open interest, funding rates, basis, liquidations and volatility. Label venue-specific metrics and timestamps.
-- Security incidents: hacks, phishing campaigns, exploits and incident responses. Distinguish confirmed disclosures from unverified social claims.
+The [ECB RSS directory](https://www.bankingsupervision.europa.eu/home/html/rss.en.html) lists official press releases, speeches, statistical releases, publications, legal acts and reference-rate feeds. The [ECB Data Portal](https://www.ecb.europa.eu/stats/accessing-our-data/html/index.sv.html) also exposes an SDMX 2.1 API for structured statistical data.
 
-### 2. Foreign exchange and currencies
-- Major currencies: USD, EUR, JPY, GBP, CHF, CAD, AUD, NZD and CNY.
-- Other developed and emerging currencies: SEK, NOK, DKK, SGD, HKD, KRW, INR, BRL, MXN, ZAR, TRY, RUB and others as data coverage permits.
-- Middle East and Africa: EGP, SAR, AED, QAR, KWD, BHD, OMR, JOD, MAD, TND, NGN and other regional currencies.
-- Coverage includes central-bank decisions, intervention, reserves, inflation, capital controls, balance of payments, remittances, FX liquidity and official/reference rates.
-- Pair universe is metadata-driven (ISO 4217); do not imply every possible cross is liquid or available from every venue.
-- Separate official/reference rates, interbank indicative quotes, exchange-traded prices and retail/broker quotes. Show source, venue, observation time and delay status.
+### Arab central banks
+- [Central Bank of Egypt](https://www.cbe.org.eg/en/): official news and FX reference-rate page. The CBE SDDS metadata says website official rates are published on business days at 14:00, excluding Fridays, Saturdays and public holidays. These are reference observations, not streaming prices.
+- [Saudi Central Bank](https://sama.gov.sa/en-US/MediaCenter/News/Pages/AllNews.aspx): official news and policy statements.
+- [Central Bank of the UAE](https://centralbank.ae/en/): official press releases and financial/monetary statistics.
 
-### 3. Equities, indices and funds
-- Global exchanges and major indices; sector and country indices.
-- Company earnings, guidance, filings, dividends, buybacks, mergers, IPOs, bankruptcies and governance.
-- ETFs, mutual funds, REITs and fund flows where licensed/available.
-- Clearly label exchange, currency, session, delayed/live status and corporate-action adjustments.
+These Arab central-bank sources are recorded as discovery-only until a stable official endpoint, permitted access method, parser, cadence and live test are approved. Do not scrape or guess their RSS endpoints.
 
-### 4. Fixed income, banking and credit
-- Sovereign and corporate bonds, yields, curves, auctions, credit spreads and ratings actions.
-- Central-bank balance sheets, bank results, capital/liquidity, deposits, lending, defaults and systemic risk.
-- Public debt, fiscal deficits, sovereign financing and debt restructurings.
+### Global institutions and data
+- [IMF SDMX Central RSS](https://sdmxcentral.imf.org/rss.xml) reports registry/data-structure transactions. It is not a general IMF newsroom feed.
+- [World Bank Indicators API documentation](https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries) documents structured indicator queries such as GDP. It is macroeconomic data, not a news feed.
+- [BIS RSS](https://www.bis.org/rss) publishes media releases, research papers and central-bank speeches.
 
-### 5. Commodities and energy
-- Gold, silver, platinum, palladium, copper, aluminium and other industrial metals.
-- Brent, WTI, natural gas, refined products, coal and electricity markets.
-- Agricultural commodities including wheat, corn, soybeans, rice, sugar, coffee and cotton.
-- Distinguish spot, futures, benchmark assessments and physical-market quotations.
+## Currency prices and reference rates
 
-### 6. Macroeconomics and policy
-- Inflation/CPI/PPI, employment, wages, GDP, PMI, retail sales, industrial production, housing, trade, fiscal data and consumer/business confidence.
-- Monetary policy, policy rates, minutes, speeches, liquidity operations and forward guidance.
-- Global institutions: IMF, World Bank, BIS, OECD, WTO and UN agencies.
-- Country-level official statistics and central-bank announcements.
+- Display Arab and European currencies against USD and, where supported, against EUR and selected regional bases.
+- Show a pair only when the provider actually supports it. A derived cross-rate must be labelled as calculated and include both input rates and their timestamps.
+- Distinguish central-bank official rates, ECB/BIS reference rates, indicative market rates, exchange prices, broker quotes and retail bank rates.
+- Display bid/ask only when supplied by the source; never manufacture a spread from a single mid-rate.
+- For fixed or tightly managed pegs (for example, several Gulf currencies), explain the monetary arrangement and still show the source/time of the observed rate.
+- The `schemas/market-quote.schema.json` contract defines provider, venue, quote type, observation/receipt timestamps, delay and stale status. It is not yet wired to a live provider.
 
-### 7. Geopolitics, regulation and financial infrastructure
-- Sanctions, tariffs, conflicts, elections and policy changes only where there is a clear financial/economic relevance.
-- Securities, banking, payments, crypto and commodity regulation.
-- Exchanges, clearing houses, payment networks, cyber incidents and financial infrastructure outages.
+## Cryptocurrency coverage
 
-### 8. Egypt and the Arab region
-- Central Bank of Egypt, FRA, EGX, Ministry of Finance, CAPMAS, customs/trade and official debt/auction releases.
-- GCC central banks and exchanges, plus relevant regulators and statistical agencies across MENA.
-- Track EGP and regional FX context without presenting unofficial street quotes as official rates.
+- Discover the current supported universe dynamically from an approved provider; a static list is only a seed list.
+- Store provider asset ID, ticker, chain and contract address where relevant because tickers can collide.
+- Track spot prices, 24-hour change, market capitalization, volume and historical candles only where the provider supplies those fields and redistribution is allowed.
+- Cover stablecoins, DeFi, L1/L2, exchange tokens, tokenized assets and institutional products, but never describe the feed as every token in existence.
+- [Binance public Spot API documentation](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md) and [Kraken public market-data documentation](https://docs.kraken.com/exchange/guides/general/historical-data) are recorded as candidates only. Their venue-specific quotes must not be presented as a consolidated market price. Terms, attribution, rate limits and live adapter tests are required before activation.
 
-## Data architecture: never mix news with quotes
+## Provider limitations
+- ECB reference rates are daily reference observations, not real-time executable quotes.
+- BIS exchange-rate statistics are released on a weekly basis for many series; use the stated observation date, not retrieval time.
+- Aggregator free tiers and exchange endpoints have rate, attribution and redistribution constraints. A no-key endpoint is not automatically permission for unrestricted republication.
+- No streaming FX feed or complete all-crypto feed is currently connected in this repository.
 
-Every record must identify its type:
-- `news`: publisher headline, short excerpt, canonical URL, publication timestamp, source and language.
-- `market_quote`: instrument, base/quote currency, value, venue/provider, observed_at, received_at, quote type and delay.
-- `economic_release`: indicator, geography, period, actual, prior, revised prior, consensus (if licensed), unit, release time and primary source.
-- `filing_or_regulatory_notice`: issuer/regulator, filing type, document URL, published time and jurisdiction.
-- `research_or_analysis`: author, evidence links, methodology, assumptions, uncertainty and review state.
-
-Do not convert a headline into a price, infer missing numbers, or call a reference rate "live". Store original values and units; preserve provider timestamps and revisions.
-
-## Source tiers
-
-### Tier A: primary/official
-- Central banks, finance ministries, statistical agencies, securities regulators, exchanges, company filings, IMF, World Bank, BIS, OECD, EIA and other official statistical publishers.
-- Prefer direct official RSS/Atom, APIs, release calendars and downloadable datasets. Verify each endpoint and its reuse terms before enabling it.
-
-### Tier B: market-data venues and aggregators
-- Crypto exchange public market-data endpoints (for example, Binance public market-data-only endpoints) are venue-specific, not a global consolidated price.
-- Aggregators such as CoinGecko can provide broad asset and exchange coverage; use only within the current plan limits and attribution/redistribution terms.
-- For FX and other instruments, use official reference datasets for historical/reference context and a separately licensed/approved provider for streaming or real-time quotes.
-- No paid feed is assumed or enabled by this blueprint.
-
-### Tier C: news publishers
-- Reputable global and regional financial publishers may be used for discovery and attributed headlines after feed/API rights and terms are checked.
-- Publisher RSS or snippets are not permission to republish full articles. Link to the original publisher; retain only permitted metadata/excerpts.
-- Social media is a lead, not verification. Do not automatically publish unverified posts as news.
-
-## Verification and editorial controls
-1. Every incoming record starts as `pending`.
-2. Validate source identity, canonical URL, timestamp, language and record type.
-3. For material market-moving claims, seek independent corroboration; prefer primary documents.
-4. Keep source statements, confirmed facts, analyst opinion and Smart interpretation separate.
-5. Preserve disagreement and uncertainty. Never fabricate a consensus or confidence score.
-6. A reviewer records who/what approved the item, when, and which evidence was checked.
-7. Corrections append an audit event; do not silently overwrite the historical record.
-8. High editorial priority is not a price forecast, trade signal or instruction.
-
-## Search, language and product experience
-- Arabic-first interface with English source titles preserved where useful; normalize searchable Arabic and English aliases.
-- Search by asset, ticker, currency code, country, institution, company, sector, event type and date.
-- Dedicated pages: Crypto, Forex, Equities, Indices, Bonds, Commodities, Economy, Central Banks, Egypt & MENA, Calendar, Analysis.
-- Each story page shows publisher, original link, publication time, last checked time, verification state and related instruments.
-- Market pages show provider/venue, quote type, time, delay and data-quality status.
-
-## Phased implementation (no public launch implied)
-1. **Coverage model and schemas:** add instrument/currency registries and typed event records; retain current RSS intake.
-2. **Crypto read-only market data:** evaluate Binance public market-data-only and CoinGecko Demo endpoints; implement rate limits, caching, source attribution and provider-specific timestamps.
-3. **FX reference data:** add ECB/BIS/IMF official reference/statistical datasets; mark daily/weekly/monthly cadence clearly. Streaming FX is a separate provider decision.
-4. **Official global macro and MENA source registry:** verify direct feeds/APIs and terms before enabling each source.
-5. **Multi-source verification and audit log:** reviewer workflow, evidence links, corrections and conflict handling.
-6. **Cross-asset search and dashboards:** Arabic-first pages and economic calendar.
-7. **Read-only bridge:** expose reviewed news and market data to Mina-Trading-Lab; no order placement or account access.
-8. **Public launch review:** separate approval after security, rights, uptime, data-quality and editorial checks.
-
-## Free-tier and licensing guardrails
-- Free plans have request, monthly, throughput and redistribution limits; monitor usage and stop safely at limits.
-- CoinGecko Demo API currently documents 100 calls/minute and 10,000 calls/month; confirm current plan terms before implementation.
-- Binance's public market-data-only endpoints do not require an API key, but their market-data terms still govern use.
-- IMF and BIS datasets are official statistical sources; cite the publisher and follow their stated permitted-use terms.
-- No API key, paid subscription, credit card, new secret, external deployment or public publishing is authorized by this blueprint.
+## Team and audience operations
+The newsroom role map, specialist desks and R&D lifecycle are defined in [Teams, Research & Development](teams-and-research-development.md). Audience segments and measurement rules are in [Audience Intelligence & Targeting](audience-intelligence-and-targeting.md). The daily editorial target of three distinct Arabic posts and one English post is defined in [Editorial & Distribution Plan](editorial-and-distribution-plan.md). These documents define the operating model; they do not mean employees, analytics integrations or scheduled publishing are already active.

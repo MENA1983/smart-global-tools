@@ -1,0 +1,258 @@
+{
+  "schema_version": "1.0",
+  "policy": "A source is not activated for ingestion merely because its website is official. Exact endpoint, HTTPS/redirect behavior, parser compatibility, publication timestamps, rate limits, terms, attribution and retention/republication rights must be reviewed. The enabled RSS list lives in src/smart_news/feeds.py; this registry records source provenance and readiness.",
+  "trust_levels": {
+    "A": "Primary issuer or regulator. Authoritative for its own statements, releases, filings and published datasets; not automatically proof of third-party claims.",
+    "B": "Independent reputable source used to corroborate material claims. Check ownership and independence; syndicated copies are not independent.",
+    "C": "Lead/discovery source only. Never sufficient for verification or trading-relevant factual claims.",
+    "D": "Blocked until written permission or a lawful licensed data agreement exists."
+  },
+  "news_sources": [
+    {
+      "id": "federal_reserve",
+      "name": "Federal Reserve Board",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.federalreserve.gov/feeds/press_all.xml",
+      "coverage": [
+        "monetary_policy",
+        "banking",
+        "financial_stability"
+      ],
+      "authority": "A",
+      "notes": "Primary source for Federal Reserve Board announcements. For FOMC statements, minutes and calendars, verify the specific official FOMC page and timestamp."
+    },
+    {
+      "id": "federal_reserve_monetary",
+      "name": "Federal Reserve Board - Monetary Policy",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.federalreserve.gov/feeds/press_monetary.xml",
+      "coverage": [
+        "monetary_policy",
+        "rates"
+      ],
+      "authority": "A",
+      "notes": "Existing source allowlist entry; keep distinct from general press releases."
+    },
+    {
+      "id": "ecb",
+      "name": "European Central Bank",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.ecb.europa.eu/rss/press.html",
+      "coverage": [
+        "monetary_policy",
+        "banking",
+        "euro_area"
+      ],
+      "authority": "A",
+      "discovery_page": "https://www.bankingsupervision.europa.eu/home/html/rss.en.html",
+      "notes": "Official RSS directory documents press releases, speeches, statistics, publications and euro foreign-exchange reference-rate feeds."
+    },
+    {
+      "id": "bis_media",
+      "name": "Bank for International Settlements - Media Releases",
+      "kind": "official_rss",
+      "status": "enabled_live_test_passed",
+      "endpoint": "https://www.bis.org/doclist/all_pressrels.rss",
+      "coverage": [
+        "central_banks",
+        "banking",
+        "financial_stability",
+        "macro"
+      ],
+      "authority": "A",
+      "discovery_page": "https://www.bis.org/rss",
+      "notes": "Exact media-release RSS URL linked by BIS official RSS directory. Live Actions test on 2026-12-29 fetched the feed successfully as part of a 9/9 source run; the full batch had zero invalid events."
+    },
+    {
+      "id": "sec",
+      "name": "U.S. Securities and Exchange Commission",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.sec.gov/news/pressreleases.rss",
+      "coverage": [
+        "securities",
+        "disclosures",
+        "enforcement",
+        "digital_asset_regulation"
+      ],
+      "authority": "A",
+      "notes": "Primary regulator source; distinguish press releases from legally operative filings and orders."
+    },
+    {
+      "id": "bls_cpi",
+      "name": "U.S. Bureau of Labor Statistics - CPI",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.bls.gov/feed/cpi.rss",
+      "coverage": [
+        "inflation",
+        "prices"
+      ],
+      "authority": "A"
+    },
+    {
+      "id": "bls_employment",
+      "name": "U.S. Bureau of Labor Statistics - Employment",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.bls.gov/feed/empsit.rss",
+      "coverage": [
+        "employment",
+        "wages"
+      ],
+      "authority": "A"
+    },
+    {
+      "id": "bea",
+      "name": "U.S. Bureau of Economic Analysis",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://apps.bea.gov/rss/rss.xml",
+      "coverage": [
+        "gdp",
+        "national_accounts",
+        "trade"
+      ],
+      "authority": "A"
+    },
+    {
+      "id": "eia",
+      "name": "U.S. Energy Information Administration",
+      "kind": "official_rss",
+      "status": "enabled_existing",
+      "endpoint": "https://www.eia.gov/rss/todayinenergy.xml",
+      "coverage": [
+        "energy",
+        "commodities"
+      ],
+      "authority": "A"
+    },
+    {
+      "id": "cbe",
+      "name": "Central Bank of Egypt",
+      "kind": "official_web_page",
+      "status": "discovery_only",
+      "endpoint": "https://www.cbe.org.eg/en/",
+      "news_page": "https://www.cbe.org.eg/en/news-publications/news",
+      "monetary_policy_page": "https://www.cbe.org.eg/en/MonetaryPolicy/Pages/PressRelease.aspx",
+      "rates_page": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
+      "coverage": [
+        "egypt_monetary_policy",
+        "egypt_banking",
+        "official_fx"
+      ],
+      "authority": "A",
+      "notes": "Official page verified; no stable RSS/API feed is activated. CBE SDDS describes official website FX publication each business day at 14:00, excluding Fridays, Saturdays and public holidays; this is not an intraday streaming quote."
+    },
+    {
+      "id": "sama",
+      "name": "Saudi Central Bank",
+      "kind": "official_web_page",
+      "status": "discovery_only",
+      "endpoint": "https://sama.gov.sa/en-US/MediaCenter/News/Pages/AllNews.aspx",
+      "discovery_page": "https://www.sama.gov.sa/en-us/pages/default.aspx",
+      "coverage": [
+        "saudi_monetary_policy",
+        "saudi_banking",
+        "financial_stability"
+      ],
+      "authority": "A",
+      "notes": "Official news page verified; no feed endpoint or parser has been approved yet."
+    },
+    {
+      "id": "cbuae",
+      "name": "Central Bank of the UAE",
+      "kind": "official_web_page",
+      "status": "discovery_only",
+      "endpoint": "https://centralbank.ae/en/",
+      "news_page": "https://centralbank.ae/en/news-and-publications/news-and-insights",
+      "arabic_news_page": "https://centralbank.ae/ar/news-and-publications/news-and-insights",
+      "coverage": [
+        "uae_monetary_policy",
+        "uae_banking",
+        "financial_stability"
+      ],
+      "authority": "A",
+      "notes": "Official releases and statistics page; not yet connected to ingestion."
+    },
+    {
+      "id": "imf_sdmx",
+      "name": "International Monetary Fund - SDMX Central",
+      "kind": "official_data_notification",
+      "status": "discovery_only",
+      "endpoint": "https://sdmxcentral.imf.org/rss.xml",
+      "coverage": [
+        "economic_data_metadata"
+      ],
+      "authority": "A",
+      "notes": "This RSS reports SDMX registry/data-structure transactions, not a general IMF news feed. Do not treat it as press-release coverage."
+    },
+    {
+      "id": "world_bank_wdi",
+      "name": "World Bank - World Development Indicators API",
+      "kind": "official_data_api",
+      "status": "discovery_only",
+      "endpoint": "https://api.worldbank.org/v2/indicator/NY.GDP.MKTP.CD?format=json",
+      "coverage": [
+        "gdp",
+        "development_indicators",
+        "macro_history"
+      ],
+      "authority": "A",
+      "documentation": "https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries",
+      "notes": "Structured economic data API, not a news feed. Preserve observation period, source note and revision metadata."
+    }
+  ],
+  "market_data_sources": [
+    {
+      "id": "binance_public_market_data",
+      "name": "Binance Spot public market-data REST API",
+      "kind": "exchange_public_api",
+      "status": "candidate_requires_live_test_and_terms_review",
+      "endpoint": "https://api.binance.com/api/v3/ticker/price",
+      "documentation": "https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md",
+      "coverage": [
+        "crypto_spot_prices",
+        "exchange_specific"
+      ],
+      "authority": "A_for_venue_quotes",
+      "notes": "Public venue-specific prices; not an independent consolidated market price, not news, not a broker quote. Confirm current terms, rate limits, attribution and permitted display before use."
+    },
+    {
+      "id": "kraken_public_market_data",
+      "name": "Kraken public market-data REST API",
+      "kind": "exchange_public_api",
+      "status": "candidate_requires_live_test_and_terms_review",
+      "endpoint": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD",
+      "documentation": "https://docs.kraken.com/exchange/guides/general/historical-data",
+      "coverage": [
+        "crypto_spot_prices",
+        "exchange_specific",
+        "ohlcv"
+      ],
+      "authority": "A_for_venue_quotes",
+      "notes": "Public market-data endpoints require no account, but remain venue-specific and rate-limited. Verify terms and symbols before activation."
+    }
+  ],
+  "blocked_or_restricted": {
+    "status": "disabled",
+    "sources": [
+      "unlicensed publisher scraping",
+      "social-media rumours",
+      "anonymous Telegram/Discord channels",
+      "aggregated crypto-news feeds without documented redistribution rights"
+    ],
+    "rule": "May be used only as leads when lawful; never as sole evidence. Do not ingest or republish copyrighted publisher content without permission."
+  },
+  "verification": {
+    "all_events_start_as": "pending",
+    "bridge_export": "verified_only",
+    "material_market_moving_claims": "require original primary evidence plus independent corroboration and human review",
+    "primary_issuer_announcement": "primary source establishes what the institution announced; independent corroboration is still required for claims about third parties, causal effects or market impact before export",
+    "no_automated_trading_signals": true,
+    "no_confidence_probability_without_calibration": true
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://smart-financial-news-cell.local/schemas/market-quote.schema.json",
+  "title": "Smart Market Quote",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "quote_id",
+    "instrument",
+    "price",
+    "quote_currency",
+    "quote_type",
+    "provider",
+    "observed_at",
+    "received_at",
+    "status"
+  ],
+  "properties": {
+    "quote_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 180
+    },
+    "instrument": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "base_currency": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Z0-9]{2,16}$"
+    },
+    "quote_currency": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,16}$"
+    },
+    "price": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "change_24h": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "change_percent_24h": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "quote_type": {
+      "enum": [
+        "official_reference",
+        "indicative",
+        "exchange_spot",
+        "exchange_futures",
+        "broker",
+        "retail",
+        "index_value"
+      ]
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "venue": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 160
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "observed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "received_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "delay_seconds": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "current",
+        "delayed",
+        "stale",
+        "unavailable",
+        "provisional"
+      ]
+    },
+    "attribution": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "methodology_note": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 2000
+    }
+  }
+}

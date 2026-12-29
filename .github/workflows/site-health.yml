@@ -1,0 +1,65 @@
+name: Blogger site and posts monitor
+
+on:
+  push:
+    branches: ['fix/**']
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  pull_request:
+    paths:
+      - ".github/workflows/site-health.yml"
+      - "scripts/site_health.py"
+      - "scripts/blogger_monitor.py"
+      - "tests/test_site_health.py"
+      - "tests/test_blogger_monitor.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blogger-site-monitor-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  monitor-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test site metadata parser
+        run: python -m unittest discover -s tests -p 'test_site_health.py' -v
+      - name: Test Blogger page and post monitor
+        run: python -m unittest discover -s tests -p 'test_blogger_monitor.py' -v
+
+  public-read-only-monitor:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Monitor public Blogger pages and recent posts
+        id: monitor
+        continue-on-error: true
+        run: python scripts/blogger_monitor.py data/blogger-monitor-report.json
+      - name: Upload bounded public-post monitoring log
+        if: always() && hashFiles('data/blogger-monitor-report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: blogger-monitor-${{ github.run_id }}
+          path: data/blogger-monitor-report.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Fail when the public monitor reports a site/feed problem
+        if: steps.monitor.outcome == 'failure'
+        run: exit 1

@@ -22,6 +22,7 @@
     "canonical_url": {"type": "string", "format": "uri"},
     "published_at": {"type": "string", "format": "date-time"},
     "ingested_at": {"type": "string", "format": "date-time"},
+    "source_updated_at": {"type": "string", "format": "date-time", "description": "Publisher-provided update timestamp; never substituted for published_at."},
     "language": {"type": "string", "minLength": 2, "maxLength": 35},
     "markets": {
       "type": "array",
@@ -31,7 +32,12 @@
     },
     "instruments": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "verification_status": {"enum": ["pending", "verified", "rejected"]},
-    "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+    "confidence": {
+      "description": "Null until a documented verification assessment exists; otherwise a calibrated score from 0 to 1.",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 1
+    },
     "tags": {"type": "array", "items": {"type": "string", "minLength": 1}}
   }
 }
