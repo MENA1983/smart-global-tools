@@ -1,0 +1,34 @@
+name: Blogger site health
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * *"
+  pull_request:
+    paths:
+      - ".github/workflows/site-health.yml"
+      - "scripts/site_health.py"
+      - "tests/test_site_health.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blogger-site-health
+  cancel-in-progress: true
+
+jobs:
+  public-read-only-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run metadata parser tests
+        run: python -m unittest tests.test_site_health -v
+      - name: Check public Blogger pages
+        run: python scripts/site_health.py
