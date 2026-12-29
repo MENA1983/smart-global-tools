@@ -45,6 +45,18 @@ class IngestionRunnerTests(unittest.TestCase):
             self.assertEqual(second["events_duplicate"], 1)
             self.assertEqual(second["events_invalid"], 0)
 
+    def test_runner_reports_validation_reasons_for_skipped_items(self):
+        with tempfile.TemporaryDirectory() as folder:
+            invalid = parse_feed_xml("federal_reserve", FEED)[0]
+            invalid["title"] = ""
+            with patch("smart_news.ingest.fetch_many", return_value={
+                "federal_reserve": {"events": [invalid], "error": None}
+            }):
+                report = run_ingestion(Path(folder) / "news.sqlite", ["federal_reserve"])
+            self.assertEqual(report["events_invalid"], 1)
+            self.assertEqual(report["events_invalid_reasons"], {"title": 1})
+            self.assertEqual(report["events_duplicate"], 0)
+
     def test_runner_reports_source_failures_without_crashing(self):
         with tempfile.TemporaryDirectory() as folder:
             with patch("smart_news.ingest.fetch_many", return_value={
