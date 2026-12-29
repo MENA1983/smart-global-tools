@@ -23,7 +23,7 @@ The machine-readable registry is `config/source-registry.json`. Only sources exp
 6. For a material market-moving claim intended for the private trading bridge, require the original primary evidence, independent corroboration from a genuinely separate source/domain, and a human reviewer’s written rationale.
 7. An independent article repeating the same wire story or press release is not independent corroboration.
 8. When sources conflict, mark the event disputed, retain both versions and timestamps, and do not export it until resolved.
-9. Corrections, retractions and revised economic data must be linked to the original event; never overwrite history silently.
+9. When an existing feed item changes at the same canonical URL, preserve the previous and incoming snapshots in revision history and return the current item to pending review. Feed removals and retractions not represented in a retained feed are not yet automatically detected; never imply they are covered.
 10. All ingested events begin as `pending`. The scheduled job must never verify, recommend a trade, or publish.
 
 ## Price and macro-data integrity
