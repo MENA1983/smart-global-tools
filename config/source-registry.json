@@ -54,7 +54,7 @@
       "id": "bis_media",
       "name": "Bank for International Settlements - Media Releases",
       "kind": "official_rss",
-      "status": "added_in_this_pr",
+      "status": "enabled_live_test_passed",
       "endpoint": "https://www.bis.org/doclist/all_pressrels.rss",
       "coverage": [
         "central_banks",
@@ -64,7 +64,7 @@
       ],
       "authority": "A",
       "discovery_page": "https://www.bis.org/rss",
-      "notes": "Exact media-release RSS URL linked by BIS official RSS directory. Feed has been added to the allowlist; live workflow test is pending."
+      "notes": "Exact media-release RSS URL linked by BIS official RSS directory. Live Actions test on 2026-12-29 fetched the feed successfully as part of a 9/9 source run; the full batch had zero invalid events."
     },
     {
       "id": "sec",
