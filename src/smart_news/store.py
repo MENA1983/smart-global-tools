@@ -91,7 +91,7 @@ class NewsStore:
         inserted = revised = skipped = 0
         content_fields = (
             "source", "title", "summary", "canonical_url", "published_at",
-            "source_updated_at", "language", "markets", "instruments",
+            "language", "markets", "instruments",
         )
         with self._connection() as connection:
             for event in events:
@@ -120,7 +120,19 @@ class NewsStore:
 
                 previous = json.loads(row["payload_json"])
                 if all(previous.get(field) == event.get(field) for field in content_fields):
-                    # Ignore the new ingestion timestamp and preserve any human review state.
+                    # Timestamp-only metadata enrichment is not a content revision.
+                    # Preserve editorial state while retaining the latest publisher update time.
+                    refreshed = dict(previous)
+                    refreshed["ingested_at"] = event["ingested_at"]
+                    if event.get("source_updated_at") is not None:
+                        refreshed["source_updated_at"] = event["source_updated_at"]
+                    refreshed_json = json.dumps(
+                        refreshed, ensure_ascii=False, sort_keys=True, allow_nan=False
+                    )
+                    connection.execute(
+                        "UPDATE news_events SET ingested_at = ?, payload_json = ? WHERE event_id = ?",
+                        (refreshed["ingested_at"], refreshed_json, event["event_id"]),
+                    )
                     skipped += 1
                     continue
 
