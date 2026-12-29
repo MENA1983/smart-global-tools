@@ -9,7 +9,8 @@ Smart is the information and publishing hub. Mina-Trading-Lab remains the privat
 3. **Normalization & Deduplication** — canonical URL, stable event ID, timestamps, language, market tags, and duplicate fingerprint.
 4. **Verification** — source status, freshness, provenance, and human-review state.
 5. **Research & Analysis** — records linked to source event IDs; claims retain evidence and uncertainty.
-6. **News Data Gateway** — read-only export of verified events and approved analysis summaries to Mina-Trading-Lab.
+6. **Manual Editorial Review** — a human decision with reviewer, reason, original URL, independent evidence domain, and immutable review history.
+7. **News Data Gateway** — read-only export of verified events and approved analysis summaries to Mina-Trading-Lab.
 7. **Editorial & Publishing** — Blogger content management and Facebook/Blogger operations, isolated from ingestion and trading.
 8. **Paper-trade journal** — simulated trade records and reports only; no live broker execution.
 
