@@ -136,6 +136,8 @@
       "kind": "official_web_page",
       "status": "discovery_only",
       "endpoint": "https://www.cbe.org.eg/en/",
+      "news_page": "https://www.cbe.org.eg/en/news-publications/news",
+      "monetary_policy_page": "https://www.cbe.org.eg/en/MonetaryPolicy/Pages/PressRelease.aspx",
       "rates_page": "https://www.cbe.org.eg/en/economic-research/statistics/cbe-exchange-rates",
       "coverage": [
         "egypt_monetary_policy",
@@ -151,6 +153,7 @@
       "kind": "official_web_page",
       "status": "discovery_only",
       "endpoint": "https://sama.gov.sa/en-US/MediaCenter/News/Pages/AllNews.aspx",
+      "discovery_page": "https://www.sama.gov.sa/en-us/pages/default.aspx",
       "coverage": [
         "saudi_monetary_policy",
         "saudi_banking",
@@ -165,6 +168,8 @@
       "kind": "official_web_page",
       "status": "discovery_only",
       "endpoint": "https://centralbank.ae/en/",
+      "news_page": "https://centralbank.ae/en/news-and-publications/news-and-insights",
+      "arabic_news_page": "https://centralbank.ae/ar/news-and-publications/news-and-insights",
       "coverage": [
         "uae_monetary_policy",
         "uae_banking",
