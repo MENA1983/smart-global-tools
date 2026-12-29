@@ -2,7 +2,7 @@
 
 ## Implemented in this branch
 - Hardened event validation against malformed types, unsafe URLs, invalid ports, duplicate market labels, and non-finite confidence values.
-- RSS/Atom intake prefers Atom alternate article links, requires timezone-aware publication dates, keeps all events pending, and rejects redirects to a different host.
+- RSS/Atom intake prefers Atom alternate article links, requires an actual publication timestamp (it does not relabel Atom updated time as publication), keeps all events pending, and rejects cross-host, non-HTTPS, or port-changing redirects before following them.
 - Confidence remains null until a documented assessment exists; a fixed 0.5 value is not treated as measured confidence.
 - SQLite now preserves `:memory:` state across operations and closes file-backed connections.
 - Analysis tolerates malformed market metadata and remains explicitly non-predictive.
