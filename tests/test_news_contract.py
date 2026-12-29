@@ -36,6 +36,10 @@ class NewsContractTests(unittest.TestCase):
     def test_unassessed_confidence_is_valid_null(self):
         self.assertEqual(validate_event(dict(self.event, confidence=None)), [])
 
+    def test_extreme_integer_confidence_is_rejected_without_overflow(self):
+        event = dict(self.event, confidence=10 ** 10000)
+        self.assertTrue(any("confidence" in error for error in validate_event(event)))
+
     def test_malformed_markets_are_rejected_without_exception(self):
         for markets in ([{}], {"macro": True}, ["macro", "macro"]):
             event = dict(self.event, markets=markets)
