@@ -1,0 +1,51 @@
+"""Run the allowlisted RSS/Atom intake into a local SQLite archive.
+
+The runner is intended for scheduled GitHub Actions use. It does not publish,
+verify, or export news; all ingested events remain pending.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+from .feeds import SOURCES, fetch_many
+from .store import NewsStore
+
+
+def run_ingestion(database: str | Path, source_ids: list[str] | None = None) -> dict:
+    selected = source_ids if source_ids is not None else sorted(SOURCES)
+    results = fetch_many(selected)
+    events = [event for item in results.values() for event in item["events"]]
+    store = NewsStore(database)
+    try:
+        persistence = store.save_events(events)
+    finally:
+        store.close()
+    return {
+        "sources_requested": len(selected),
+        "sources_succeeded": sum(item["error"] is None for item in results.values()),
+        "sources_failed": {key: item["error"] for key, item in results.items() if item["error"] is not None},
+        "events_fetched": len(events),
+        "events_inserted": persistence["inserted"],
+        "events_skipped": persistence["skipped"],
+        "verification_policy": "all_ingested_events_remain_pending",
+        "database_path": str(database),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch approved financial news feeds into SQLite.")
+    parser.add_argument("--database", default=os.environ.get("SMART_NEWS_DATABASE", "data/news.sqlite"))
+    parser.add_argument("--source", action="append", choices=sorted(SOURCES))
+    args = parser.parse_args()
+    database = Path(args.database)
+    database.parent.mkdir(parents=True, exist_ok=True)
+    report = run_ingestion(database, args.source)
+    print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+    return 1 if report["sources_succeeded"] == 0 else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
