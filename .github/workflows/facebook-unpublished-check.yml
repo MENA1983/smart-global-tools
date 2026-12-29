@@ -1,10 +1,6 @@
 name: smart-global-markets-facebook-unpublished-test
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/facebook-unpublished-check.yml"
   workflow_dispatch:
 
 permissions:
