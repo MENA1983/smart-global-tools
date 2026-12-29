@@ -9,6 +9,7 @@
 - A repeatable ingestion runner writes allowlisted feed items to SQLite.
 - A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS domain.
 - A read-only export command and owner-dispatched workflow produce JSON containing only valid manually verified events.
+- Ingestion artifacts include a compact pending-review queue with event IDs, source, article URL, publication time, language, and markets.
 - GitHub Actions workflows schedule ingestion every six hours and read-only public Blogger health checks daily.
 - Site metadata parsing no longer depends on HTML attribute order.
 
