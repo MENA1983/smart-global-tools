@@ -1,0 +1,87 @@
+name: smart-global-markets-facebook-unpublished-test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/facebook-unpublished-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create-facebook-unpublished-post:
+    name: Create and validate one unpublished Facebook Page post
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Validate required configuration
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${OAUTH_WORKER_URL}" || -z "${BRIDGE_SECRET}" ]]; then
+            echo "::error::Required repository secrets are missing."
+            exit 1
+          fi
+          if [[ ! "${OAUTH_WORKER_URL}" =~ ^https://[^/]+/?$ ]]; then
+            echo "::error::OAUTH_WORKER_URL must be an HTTPS origin without a path."
+            exit 1
+          fi
+
+      - name: Create exactly one unpublished Facebook Page post
+        env:
+          OAUTH_WORKER_URL: ${{ secrets.OAUTH_WORKER_URL }}
+          BRIDGE_SECRET: ${{ secrets.BRIDGE_SECRET }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          request_file="$(mktemp)"
+          response_file="$(mktemp)"
+          trap 'rm -f "$request_file" "$response_file"' EXIT
+
+          cat > "$request_file" <<'JSON'
+          {
+            "message": "اختبار ربط Facebook لمشروع Smart Global Markets. هذا منشور تجريبي غير منشور للعامة، والغرض منه التحقق من الاتصال فقط."
+          }
+          JSON
+
+          status="$(curl --silent --show-error --output "$response_file" --write-out '%{http_code}' \
+            --max-time 45 \
+            --request POST \
+            --header "Authorization: Bearer ${BRIDGE_SECRET}" \
+            --header "Content-Type: application/json" \
+            --data-binary "@$request_file" \
+            "${OAUTH_WORKER_URL%/}/api/facebook/draft")"
+
+          if [[ "$status" != "200" ]]; then
+            echo "::error::Facebook unpublished-post request failed (HTTP $status)."
+            exit 1
+          fi
+
+          python - "$response_file" <<'PY'
+          import json
+          import sys
+
+          try:
+              with open(sys.argv[1], encoding="utf-8") as response_file:
+                  payload = json.load(response_file)
+          except (OSError, json.JSONDecodeError):
+              print("::error::Facebook endpoint did not return valid JSON.")
+              raise SystemExit(1)
+
+          post_id = payload.get("id")
+          if payload.get("ok") is not True or payload.get("published") is not False:
+              print("::error::Worker did not confirm an unpublished Facebook post.")
+              raise SystemExit(1)
+          if not post_id:
+              print("::error::Facebook response did not include a post ID.")
+              raise SystemExit(1)
+
+          print("Facebook unpublished-post creation confirmed.")
+          print("Published: false")
+          print("Post ID: " + str(post_id))
+          PY
