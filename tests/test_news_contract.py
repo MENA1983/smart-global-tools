@@ -59,6 +59,12 @@ class NewsContractTests(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertEqual(result[0]["event_id"], self.event["event_id"])
 
+    def test_bridge_rejects_non_https_source_and_article_urls(self):
+        http_source = dict(self.event)
+        http_source["source"] = dict(self.event["source"], url="http://example.com/source")
+        http_article = dict(self.event, canonical_url="http://example.com/article")
+        self.assertEqual(export_verified_events([http_source, http_article]), [])
+
     def test_export_does_not_mutate_input(self):
         original = dict(self.event)
         export_verified_events([self.event])
