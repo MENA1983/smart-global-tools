@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
 
-from smart_news.feeds import SOURCES, fetch_many, fetch_source, parse_feed_xml
+from smart_news.feeds import SOURCES, _SameHostHTTPSRedirectHandler, fetch_many, fetch_source, parse_feed_xml
 from smart_news.validation import validate_event
 
 
@@ -18,7 +18,7 @@ ATOM = b"""<?xml version="1.0"?>
 <entry><title>Central bank statement</title>
 <link rel="self" href="https://example.eu/feed/2"/>
 <link rel="alternate" href="https://example.eu/press/2"/>
-<updated>2026-12-29T11:00:00Z</updated><summary>Policy statement</summary></entry>
+<published>2026-12-28T09:00:00Z</published><updated>2026-12-29T11:00:00Z</updated><summary>Policy statement</summary></entry>
 </feed>"""
 
 
@@ -39,6 +39,7 @@ class FeedIntakeTests(unittest.TestCase):
         events = parse_feed_xml("ecb", ATOM, now=self.now)
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["canonical_url"], "https://example.eu/press/2")
+        self.assertEqual(events[0]["published_at"], "2026-12-28T09:00:00Z")
         self.assertEqual(validate_event(events[0]), [])
 
     def test_event_id_is_stable_for_same_source_and_url(self):
@@ -53,6 +54,32 @@ class FeedIntakeTests(unittest.TestCase):
         <pubDate>Tue, 29 Dec 2026 10:00:00 GMT</pubDate></item>
         </channel></rss>"""
         self.assertEqual(parse_feed_xml("sec", xml, now=self.now), [])
+
+    def test_atom_updated_without_published_is_not_mislabelled_as_publication(self):
+        xml = b"""<feed xmlns="http://www.w3.org/2005/Atom">
+        <entry><title>Updated item only</title>
+        <link rel="alternate" href="https://example.eu/press/3"/>
+        <updated>2026-12-29T11:00:00Z</updated><summary>Updated content</summary></entry>
+        </feed>"""
+        self.assertEqual(parse_feed_xml("ecb", xml, now=self.now), [])
+
+    def test_redirect_handler_rejects_cross_host_and_non_https_before_follow(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+        handler = _SameHostHTTPSRedirectHandler("www.federalreserve.gov", 443)
+        request = Request("https://www.federalreserve.gov/feeds/press_all.xml")
+        with self.assertRaises(HTTPError):
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "https://attacker.example/steal"
+            )
+        with self.assertRaises(HTTPError):
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "http://www.federalreserve.gov/unsafe"
+            )
+        with self.assertRaises(HTTPError):
+            handler.redirect_request(
+                request, None, 302, "Found", {}, "https://www.federalreserve.gov:8443/unsafe"
+            )
 
     def test_unknown_source_is_rejected(self):
         with self.assertRaises(ValueError):
