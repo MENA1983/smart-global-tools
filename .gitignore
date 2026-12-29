@@ -1,1 +1,6 @@
-data/*.sqlite\ndata/*.sqlite3\ndata/*.db\n__pycache__/\n*.py[cod]\n.pytest_cache/\n
+data/*.sqlite
+data/*.sqlite3
+data/*.db
+__pycache__/
+*.py[cod]
+.pytest_cache/
