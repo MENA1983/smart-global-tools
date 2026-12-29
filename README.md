@@ -21,6 +21,7 @@
 - [الفرق والبحث والتطوير](docs/teams-and-research-development.md)
 - [ذكاء الجمهور والاستهداف](docs/audience-intelligence-and-targeting.md)
 - [خطة التحرير والتوزيع: 3 عربي + 1 إنجليزي يوميًا كهدف](docs/editorial-and-distribution-plan.md)
+- [قرار التخزين الدائم المجاني وحدود Cloudflare D1](docs/persistent-storage-decision.md)
 - [سجل العملات والمؤسسات ونطاق التغطية](config/market-universe.json)
 - [عقد بيانات الأسعار](schemas/market-quote.schema.json)
 
