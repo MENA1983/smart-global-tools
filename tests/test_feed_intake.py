@@ -16,7 +16,8 @@ RSS = b"""<?xml version="1.0"?>
 ATOM = b"""<?xml version="1.0"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 <entry><title>Central bank statement</title>
-<link href="https://example.eu/press/2"/>
+<link rel="self" href="https://example.eu/feed/2"/>
+<link rel="alternate" href="https://example.eu/press/2"/>
 <updated>2026-12-29T11:00:00Z</updated><summary>Policy statement</summary></entry>
 </feed>"""
 
@@ -25,14 +26,16 @@ class FeedIntakeTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
 
-    def test_rss_event_is_valid_and_pending(self):
+    def test_rss_event_is_valid_pending_and_confidence_is_unassessed(self):
         events = parse_feed_xml("federal_reserve", RSS, now=self.now)
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["verification_status"], "pending")
+        self.assertIsNone(events[0]["confidence"])
+        self.assertIn("confidence_unassessed", events[0]["tags"])
         self.assertEqual(events[0]["summary"], "Prices and inflation data.")
         self.assertEqual(validate_event(events[0]), [])
 
-    def test_atom_entry_is_supported(self):
+    def test_atom_prefers_alternate_over_self_link(self):
         events = parse_feed_xml("ecb", ATOM, now=self.now)
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0]["canonical_url"], "https://example.eu/press/2")
@@ -62,6 +65,10 @@ class FeedIntakeTests(unittest.TestCase):
     def test_oversized_feed_is_rejected(self):
         with self.assertRaises(ValueError):
             parse_feed_xml("sec", b"x" * 2_000_001, now=self.now)
+
+    def test_naive_ingestion_clock_is_rejected(self):
+        with self.assertRaises(ValueError):
+            parse_feed_xml("sec", RSS, now=datetime(2026, 12, 29, 12, 0))
 
     def test_fetch_does_not_accept_arbitrary_url(self):
         with self.assertRaises(ValueError):
