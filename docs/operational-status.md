@@ -7,7 +7,7 @@
 - SQLite now preserves `:memory:` state across operations and closes file-backed connections.
 - Analysis tolerates malformed market metadata and remains explicitly non-predictive.
 - A repeatable ingestion runner writes allowlisted feed items to SQLite.
-- A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS domain.
+- A manual review command records reviewer, reason, evidence URLs, decision, and timestamp; verified decisions require the original article plus a second independent HTTPS registrable domain.
 - A read-only export command and owner-dispatched workflow produce JSON containing only valid manually verified events.
 - Read-only Blogger and Meta API clients are covered by mocked tests; no live OAuth callback, token vault, or account-specific read has been enabled.
 - The repository landing-page prototype is now English-first with Arabic switching and RTL/LTR support; it is not deployed to Blogger.
