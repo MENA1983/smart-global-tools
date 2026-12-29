@@ -92,7 +92,7 @@ class FeedIntakeTests(unittest.TestCase):
         self.assertEqual(source.name, "Bank for International Settlements - Media Releases")
         self.assertEqual(source.feed_url, "https://www.bis.org/doclist/all_pressrels.rss")
         self.assertIn("macro", source.markets)
-        self.assertIn("banking", source.markets)
+        self.assertEqual(source.markets, ("macro", "forex", "bonds"))
 
     @patch("smart_news.feeds.fetch_source")
     def test_one_failed_source_does_not_stop_batch(self, mocked_fetch):
