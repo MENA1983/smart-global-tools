@@ -1,6 +1,6 @@
 """Source-aware RSS/Atom intake. Network access is opt-in per call.
 
-Feed items are always created as pending. A reputable publisher feed is provenance,
+Feed items are always created as pending. A publisher feed is provenance,
 not independent confirmation of the claims in an article.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ from hashlib import sha256
 from html.parser import HTMLParser
 from typing import Iterable
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
@@ -26,38 +27,14 @@ class FeedSource:
 
 
 SOURCES: dict[str, FeedSource] = {
-    "federal_reserve": FeedSource(
-        "federal_reserve", "Federal Reserve Board",
-        "https://www.federalreserve.gov/feeds/press_all.xml", "en", ("macro", "forex", "bonds")
-    ),
-    "federal_reserve_monetary": FeedSource(
-        "federal_reserve_monetary", "Federal Reserve Board - Monetary Policy",
-        "https://www.federalreserve.gov/feeds/press_monetary.xml", "en", ("macro", "forex", "bonds")
-    ),
-    "ecb": FeedSource(
-        "ecb", "European Central Bank",
-        "https://www.ecb.europa.eu/rss/press.html", "en", ("macro", "forex", "bonds")
-    ),
-    "sec": FeedSource(
-        "sec", "U.S. Securities and Exchange Commission",
-        "https://www.sec.gov/news/pressreleases.rss", "en", ("equities", "other")
-    ),
-    "bls_cpi": FeedSource(
-        "bls_cpi", "U.S. Bureau of Labor Statistics - CPI",
-        "https://www.bls.gov/feed/cpi.rss", "en", ("macro", "forex", "bonds")
-    ),
-    "bls_employment": FeedSource(
-        "bls_employment", "U.S. Bureau of Labor Statistics - Employment",
-        "https://www.bls.gov/feed/empsit.rss", "en", ("macro", "forex")
-    ),
-    "bea": FeedSource(
-        "bea", "U.S. Bureau of Economic Analysis",
-        "https://apps.bea.gov/rss/rss.xml", "en", ("macro", "equities")
-    ),
-    "eia": FeedSource(
-        "eia", "U.S. Energy Information Administration",
-        "https://www.eia.gov/rss/todayinenergy.xml", "en", ("energy", "commodities")
-    ),
+    "federal_reserve": FeedSource("federal_reserve", "Federal Reserve Board", "https://www.federalreserve.gov/feeds/press_all.xml", "en", ("macro", "forex", "bonds")),
+    "federal_reserve_monetary": FeedSource("federal_reserve_monetary", "Federal Reserve Board - Monetary Policy", "https://www.federalreserve.gov/feeds/press_monetary.xml", "en", ("macro", "forex", "bonds")),
+    "ecb": FeedSource("ecb", "European Central Bank", "https://www.ecb.europa.eu/rss/press.html", "en", ("macro", "forex", "bonds")),
+    "sec": FeedSource("sec", "U.S. Securities and Exchange Commission", "https://www.sec.gov/news/pressreleases.rss", "en", ("equities", "other")),
+    "bls_cpi": FeedSource("bls_cpi", "U.S. Bureau of Labor Statistics - CPI", "https://www.bls.gov/feed/cpi.rss", "en", ("macro", "forex", "bonds")),
+    "bls_employment": FeedSource("bls_employment", "U.S. Bureau of Labor Statistics - Employment", "https://www.bls.gov/feed/empsit.rss", "en", ("macro", "forex")),
+    "bea": FeedSource("bea", "U.S. Bureau of Economic Analysis", "https://apps.bea.gov/rss/rss.xml", "en", ("macro", "equities")),
+    "eia": FeedSource("eia", "U.S. Energy Information Administration", "https://www.eia.gov/rss/todayinenergy.xml", "en", ("energy", "commodities")),
 }
 
 
@@ -85,11 +62,10 @@ def _local_name(tag: str) -> str:
 
 
 def _child_text(element: ET.Element, *names: str) -> str:
-    wanted = {name.lower() for name in names}
-    for child in element.iter():
-        if child is element:
-            continue
-        if _local_name(child.tag) in wanted:
+    for wanted in names:
+        for child in element.iter():
+            if child is element or _local_name(child.tag) != wanted.lower():
+                continue
             if child.text and child.text.strip():
                 return child.text.strip()
             href = child.attrib.get("href")
@@ -99,10 +75,18 @@ def _child_text(element: ET.Element, *names: str) -> str:
 
 
 def _item_link(element: ET.Element) -> str:
-    for child in element:
-        if _local_name(child.tag) == "link":
-            href = child.attrib.get("href")
-            value = (href or child.text or "").strip()
+    links = [child for child in element if _local_name(child.tag) == "link"]
+    # Atom's default rel is "alternate". Prefer it over self/enclosure links.
+    for child in links:
+        rel = child.attrib.get("rel", "alternate").strip().lower()
+        if rel == "alternate":
+            value = (child.attrib.get("href") or child.text or "").strip()
+            if value:
+                return value
+    # RSS 2.0 uses link text and has no rel attribute.
+    for child in links:
+        if not child.attrib.get("rel"):
+            value = (child.attrib.get("href") or child.text or "").strip()
             if value:
                 return value
     return ""
@@ -125,20 +109,26 @@ def _parse_datetime(value: str) -> datetime | None:
 
 
 def _valid_https_url(value: str) -> bool:
-    return value.startswith("https://") and len(value) <= 2048
+    if not isinstance(value, str) or len(value) > 2048 or any(ord(ch) < 32 for ch in value):
+        return False
+    try:
+        parsed = urlsplit(value)
+        return parsed.scheme.lower() == "https" and bool(parsed.hostname) and parsed.username is None and parsed.password is None
+    except ValueError:
+        return False
 
 
 def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = None) -> list[dict]:
-    """Parse an RSS 2.0 or Atom feed into pending Smart events.
-
-    Items without a canonical HTTPS link or timezone-aware publication date are
-    skipped rather than assigned invented metadata.
-    """
+    """Parse RSS 2.0 or Atom into pending events; never invent missing metadata."""
     source = SOURCES.get(source_id)
     if source is None:
         raise ValueError("unknown source_id")
+    if not isinstance(xml_bytes, bytes):
+        raise TypeError("xml_bytes must be bytes")
     if len(xml_bytes) > 2_000_000:
         raise ValueError("feed exceeds 2 MB limit")
+    if now is not None and (now.tzinfo is None or now.utcoffset() is None):
+        raise ValueError("now must be timezone-aware")
     try:
         root = ET.fromstring(xml_bytes)
     except ET.ParseError as exc:
@@ -151,10 +141,11 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
             continue
         title = _child_text(item, "title")
         link = _item_link(item)
-        published_raw = _child_text(item, "pubdate", "published", "updated", "date")
+        # Prefer the original publication timestamp over a later update timestamp.
+        published_raw = _child_text(item, "pubdate", "published", "issued", "updated", "date")
         published = _parse_datetime(published_raw)
         summary_raw = _child_text(item, "description", "summary", "content", "encoded")
-        summary = _plain_text(summary_raw) or title
+        summary = _plain_text(summary_raw) or _plain_text(title, 500)
         if not title or not _valid_https_url(link) or published is None:
             continue
         fingerprint = sha256((source.source_id + "\n" + link).encode("utf-8")).hexdigest()
@@ -171,28 +162,36 @@ def parse_feed_xml(source_id: str, xml_bytes: bytes, *, now: datetime | None = N
             "markets": list(source.markets),
             "instruments": [],
             "verification_status": "pending",
-            "confidence": 0.5,
-            "tags": ["rss", "unverified"],
+            "confidence": None,
+            "tags": ["rss", "unverified", "confidence_unassessed"],
         })
     return events
 
 
 def fetch_source(source_id: str, *, timeout: float = 10.0, max_bytes: int = 2_000_000) -> list[dict]:
-    """Fetch one allowlisted public feed. No arbitrary URL input is accepted."""
+    """Fetch one allowlisted feed; redirects must remain on the original HTTPS host."""
     source = SOURCES.get(source_id)
     if source is None:
         raise ValueError("unknown source_id")
-    if not 1 <= timeout <= 30:
+    if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or not 1 <= timeout <= 30:
         raise ValueError("timeout must be between 1 and 30 seconds")
-    if not 1024 <= max_bytes <= 2_000_000:
+    if not isinstance(max_bytes, int) or isinstance(max_bytes, bool) or not 1024 <= max_bytes <= 2_000_000:
         raise ValueError("max_bytes must be between 1 KB and 2 MB")
-    request = Request(source.feed_url, headers={"User-Agent": "SmartFinancialNewsCell/0.1 (+public RSS reader)", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml"})
+    original_host = urlsplit(source.feed_url).hostname
+    request = Request(source.feed_url, headers={
+        "User-Agent": "SmartFinancialNewsCell/0.2 (+public RSS reader)",
+        "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml",
+    })
     try:
         with urlopen(request, timeout=timeout) as response:
+            final_url = response.geturl()
+            final = urlsplit(final_url)
+            if final.scheme.lower() != "https" or final.hostname != original_host:
+                raise RuntimeError(f"feed redirect rejected for {source_id}")
             if response.status != 200:
                 raise RuntimeError(f"feed returned HTTP {response.status}")
             payload = response.read(max_bytes + 1)
-    except (HTTPError, URLError, TimeoutError) as exc:
+    except (HTTPError, URLError, TimeoutError, OSError) as exc:
         raise RuntimeError(f"feed fetch failed for {source_id}") from exc
     if len(payload) > max_bytes:
         raise ValueError("feed response exceeds configured size limit")
@@ -200,15 +199,14 @@ def fetch_source(source_id: str, *, timeout: float = 10.0, max_bytes: int = 2_00
 
 
 def fetch_many(source_ids: Iterable[str]) -> dict[str, dict[str, object]]:
-    """Fetch sources independently so one provider outage does not stop the batch.
-
-    Each result has either events or a safe error string. Network exceptions are
-    deliberately not copied verbatim because they may contain URLs or details.
-    """
+    """Fetch each approved source independently; one outage never stops the batch."""
     results: dict[str, dict[str, object]] = {}
     for source_id in source_ids:
+        if not isinstance(source_id, str) or source_id not in SOURCES:
+            results[str(source_id)] = {"events": [], "error": "unknown source_id"}
+            continue
         try:
             results[source_id] = {"events": fetch_source(source_id), "error": None}
-        except (RuntimeError, ValueError) as exc:
+        except (RuntimeError, ValueError, TypeError) as exc:
             results[source_id] = {"events": [], "error": str(exc)}
     return results
