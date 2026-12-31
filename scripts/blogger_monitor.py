@@ -98,7 +98,7 @@ def _fetch(url: str, max_bytes: int) -> tuple[int, float, bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/atom+xml,application/xml"})
     started = time.perf_counter()
     try:
-        with build_opener(_SameHostHTTPSRedirectHandler(BLOG_HOST)).open(request, timeout=TIMEOUT_SECONDS) as response:
+        with build_opener(_SameHostHTTPSRedirectHandler()).open(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read(max_bytes + 1)
             final_url = response.geturl()
             status = response.status
