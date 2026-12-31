@@ -89,6 +89,31 @@ class BloggerMonitorTests(unittest.TestCase):
                 with self.assertRaises(HTTPError):
                     handler.redirect_request(request, None, 302, "Found", {}, target)
 
+    @patch("scripts.blogger_monitor.inspect_posts_feed", return_value={
+        "url": blogger_monitor.FEED_URL, "health_state": "healthy", "post_count": 36,
+        "posts": [], "warnings": [],
+    })
+    def test_external_redirect_is_inconclusive_not_a_site_down_alert(self, mocked_feed):
+        healthy_page = {
+            "url": blogger_monitor.PAGE_URLS[1], "health_state": "healthy",
+            "failures": [], "warnings": [],
+        }
+
+        def inspect(url):
+            if url == blogger_monitor.PAGE_URLS[0]:
+                raise blogger_monitor.RedirectPolicyError(
+                    f"{url}: redirect_rejected_by_approved_blog_host (target_host=www.google.com)"
+                )
+            return healthy_page
+
+        with patch("scripts.blogger_monitor.inspect_page", side_effect=inspect):
+            report = blogger_monitor.build_report()
+
+        self.assertEqual(report["overall_state"], "inconclusive")
+        self.assertEqual(report["pages"][0]["health_state"], "inconclusive")
+        self.assertEqual(report["pages"][0]["failures"], [])
+        self.assertIn("target_host=www.google.com", report["pages"][0]["warnings"][0])
+
 
 if __name__ == "__main__":
     unittest.main()
