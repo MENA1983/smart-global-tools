@@ -23,6 +23,18 @@ on:
         required: true
         type: string
 
+  push:
+    branches:
+      - "**"
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/review.py"
+      - "src/smart_news/store.py"
+      - "src/smart_news/export_verified.py"
+      - "src/smart_news/export_queue.py"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
+
   pull_request:
     paths:
       - ".github/workflows/manual-news-review.yml"
@@ -42,7 +54,7 @@ concurrency:
 
 jobs:
   validate-review-path:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
