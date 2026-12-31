@@ -1,0 +1,46 @@
+name: smart-news-review-diagnostic
+
+on:
+  push:
+    branches:
+      - "diagnostic/**"
+    paths:
+      - ".github/workflows/smart-news-review-diagnostic.yml"
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/**"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
+  pull_request:
+    paths:
+      - ".github/workflows/smart-news-review-diagnostic.yml"
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/**"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
+
+permissions:
+  contents: read
+
+jobs:
+  review-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile review modules
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src/smart_news
+      - name: Test review storage and audit trail
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_news_store.py' -v
+      - name: Test pending review queue export
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_export_queue.py' -v

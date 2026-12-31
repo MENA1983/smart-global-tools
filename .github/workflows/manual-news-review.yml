@@ -1,6 +1,20 @@
-name: Manual Smart news review
+name: manual-news-review
 
 on:
+  push:
+    branches:
+      - "diagnostic/manual-news-review-ci"
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/**"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
+  pull_request:
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/**"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
   workflow_dispatch:
     inputs:
       event_id:
@@ -23,26 +37,16 @@ on:
         required: true
         type: string
 
-  pull_request:
-    paths:
-      - ".github/workflows/manual-news-review.yml"
-      - "src/smart_news/review.py"
-      - "src/smart_news/store.py"
-      - "src/smart_news/export_verified.py"
-      - "src/smart_news/export_queue.py"
-      - "tests/test_news_store.py"
-      - "tests/test_export_queue.py"
-
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && 'smart-news-database' || 'smart-news-review-validation' }}
+  group: smart-news-manual-review
   cancel-in-progress: false
 
 jobs:
   validate-review-path:
-    if: github.event_name == 'pull_request'
+    if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,6 +57,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile review modules
+        env:
+          PYTHONPATH: src
         run: python -m compileall -q src/smart_news
       - name: Test review storage and audit trail
         env:
@@ -64,9 +70,12 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_export_queue.py' -v
 
   manual-review:
-    if: github.event_name == 'workflow_dispatch'
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+      SMART_NEWS_DATABASE: data/news.sqlite
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,13 +92,11 @@ jobs:
             smart-news-archive-
       - name: Record explicit human review decision
         env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
-          EVENT_ID: ${{ inputs.event_id }}
-          DECISION: ${{ inputs.decision }}
+          EVENT_ID: ${{ github.event.inputs.event_id }}
+          DECISION: ${{ github.event.inputs.decision }}
           REVIEWER: ${{ github.actor }}
-          REVIEW_REASON: ${{ inputs.reason }}
-          EVIDENCE_URLS: ${{ inputs.evidence_urls }}
+          REVIEW_REASON: ${{ github.event.inputs.reason }}
+          EVIDENCE_URLS: ${{ github.event.inputs.evidence_urls }}
         run: |
           python -m smart_news.review \
             --database "$SMART_NEWS_DATABASE" \
@@ -99,14 +106,8 @@ jobs:
             --reason "$REVIEW_REASON" \
             --evidence-urls "$EVIDENCE_URLS"
       - name: Export verified events only
-        env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
         run: python -m smart_news.export_verified --database data/news.sqlite --output data/verified-events.json
       - name: Export remaining pending review queue
-        env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
         run: python -m smart_news.export_queue --database data/news.sqlite --output data/pending-review-queue.json
       - name: Upload reviewed archive and pending queue
         uses: actions/upload-artifact@v4
@@ -125,13 +126,16 @@ jobs:
           path: data/verified-events.json
           if-no-files-found: error
           retention-days: 14
-      - name: Dispatch verified-only export to Mina Trading Lab
-        if: env.MINA_TRADING_ACTIONS_TOKEN != ''
+      - name: Dispatch verified-only export to Mina Trading Lab when configured
         env:
           MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
-          ARTIFACT_ID: ${{ steps.verified_export.outputs.artifact-id }}
+          ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
           RUN_ID: ${{ github.run_id }}
         run: |
+          if [ -z "${MINA_TRADING_ACTIONS_TOKEN:-}" ]; then
+            echo "Cross-repository dispatch skipped: MINA_TRADING_ACTIONS_TOKEN is not configured."
+            exit 0
+          fi
           python - <<'PY'
           import json
           import os
@@ -146,7 +150,7 @@ jobs:
               raise SystemExit("Invalid GitHub run or artifact identifier; dispatch stopped.")
 
           payload = {
-              "ref": "main",
+              "ref": "fix/smart-news-intake-fail-closed",
               "inputs": {
                   "source_repo": "MENA1983/smart-global-tools",
                   "run_id": run_id,
@@ -172,11 +176,56 @@ jobs:
               raise SystemExit(f"GitHub dispatch failed with HTTP {exc.code}; token value was not logged.") from None
           print("Verified-only artifact dispatch accepted by Mina-Trading-Lab.")
           PY
-      - name: Report bridge dispatch is not configured
-        if: env.MINA_TRADING_ACTIONS_TOKEN == ''
-        run: echo "Cross-repository dispatch skipped: add the MINA_TRADING_ACTIONS_TOKEN Actions secret to enable it."
+      - name: Dispatch verified-only artifact to private Factory inbox when configured
         env:
-          MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
+          FACTORY_ACTIONS_TOKEN: ${{ secrets.FACTORY_ACTIONS_TOKEN }}
+          ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if [ -z "${FACTORY_ACTIONS_TOKEN:-}" ]; then
+            echo "Factory inbox dispatch skipped: FACTORY_ACTIONS_TOKEN is not configured."
+            exit 0
+          fi
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          token = os.environ["FACTORY_ACTIONS_TOKEN"]
+          run_id = os.environ["RUN_ID"]
+          artifact_id = os.environ["ARTIFACT_ID"]
+          if not re.fullmatch(r"[0-9]+", run_id) or not re.fullmatch(r"[0-9]+", artifact_id):
+              raise SystemExit("Invalid GitHub run or artifact identifier; dispatch stopped.")
+
+          payload = {
+              "ref": "main",
+              "inputs": {
+                  "source_repo": "MENA1983/smart-global-tools",
+                  "run_id": run_id,
+                  "artifact_id": artifact_id,
+              },
+          }
+          request = urllib.request.Request(
+              "https://api.github.com/repos/MENA1983/ai-viral-content-factory/actions/workflows/smart-news-factory-intake.yml/dispatches",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 204:
+                      raise SystemExit(f"Factory dispatch returned unexpected HTTP {response.status}.")
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"Factory dispatch failed with HTTP {exc.code}; token value was not logged.") from None
+          print("Verified-only artifact dispatch accepted by private Factory inbox.")
+          PY
       - name: Save updated best-effort archive
         uses: actions/cache/save@v4
         with:
