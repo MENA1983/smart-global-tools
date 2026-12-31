@@ -73,7 +73,7 @@ class BloggerMonitorTests(unittest.TestCase):
         from urllib.error import HTTPError
         from urllib.request import Request
 
-        handler = blogger_monitor._SameHostHTTPSRedirectHandler(blogger_monitor.BLOG_HOST)
+        handler = blogger_monitor._SameHostHTTPSRedirectHandler()
         request = Request(f"https://{blogger_monitor.BLOG_HOST}/original")
         allowed = handler.redirect_request(
             request, None, 301, "Moved", {}, f"https://{blogger_monitor.BLOG_HOST}/new"
