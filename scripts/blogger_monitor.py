@@ -14,6 +14,9 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.error import HTTPError
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, build_opener
 import xml.etree.ElementTree as ET
 
 BLOG_HOST = "smartglobalcalculators.blogspot.com"
@@ -68,15 +71,47 @@ class MetadataParser(HTMLParser):
         }
 
 
+class _SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
+    """Reject redirects before the monitor contacts a different host or port."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        try:
+            target = urlsplit(newurl)
+            target_port = target.port or (443 if target.scheme.lower() == "https" else None)
+        except ValueError:
+            target = None
+            target_port = None
+        if (
+            target is None
+            or target.scheme.lower() != "https"
+            or target.hostname is None
+            or target.hostname.lower() != BLOG_HOST
+            or target_port != 443
+            or target.username is not None
+            or target.password is not None
+        ):
+            raise HTTPError(req.full_url, code, "redirect rejected by Blogger monitor host policy", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _fetch(url: str, max_bytes: int) -> tuple[int, float, bytes, str]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/atom+xml,application/xml"})
     started = time.perf_counter()
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
+        with build_opener(_SameHostHTTPSRedirectHandler(BLOG_HOST)).open(request, timeout=TIMEOUT_SECONDS) as response:
             body = response.read(max_bytes + 1)
             final_url = response.geturl()
             status = response.status
     except urllib.error.HTTPError as exc:
+        if 300 <= exc.code < 400:
+            location = exc.headers.get("Location", "") if exc.headers else ""
+            try:
+                target_host = urlsplit(location).hostname or "invalid"
+            except ValueError:
+                target_host = "invalid"
+            raise RuntimeError(
+                f"{url}: redirect_rejected_by_approved_blog_host (target_host={target_host})"
+            ) from None
         body = exc.read(min(max_bytes, 512_000))
         final_url = exc.geturl()
         status = exc.code
