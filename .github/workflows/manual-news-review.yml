@@ -40,6 +40,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: smart-news-manual-review
+  cancel-in-progress: false
+
 jobs:
   validate-review-path:
     if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
