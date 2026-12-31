@@ -1,0 +1,92 @@
+name: manual-news-review-dry-run
+
+on:
+  push:
+    branches:
+      - "diagnostic/manual-news-review-ci"
+    paths:
+      - ".github/workflows/manual-news-review-dry-run.yml"
+      - "src/smart_news/**"
+  pull_request:
+    paths:
+      - ".github/workflows/manual-news-review-dry-run.yml"
+      - "src/smart_news/**"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: src
+      SMART_NEWS_DATABASE: data/news-dry-run.sqlite
+      EVIDENCE_URLS: |
+        https://example.com/article
+        https://example.org/evidence
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile review modules
+        run: python -m compileall -q src/smart_news
+      - name: Seed isolated synthetic pending event
+        run: |
+          python - <<'PY'
+          from smart_news.store import NewsStore
+
+          event = {
+              "schema_version": "1.0",
+              "event_id": "ci-dry-run-event",
+              "source": {"name": "Synthetic CI Source", "url": "https://example.org/feed"},
+              "title": "Synthetic Smart News review workflow test",
+              "summary": "Synthetic data only; this is not a real news report.",
+              "canonical_url": "https://example.com/article",
+              "published_at": "2026-12-31T10:00:00Z",
+              "ingested_at": "2026-12-31T10:01:00Z",
+              "language": "en",
+              "markets": ["other"],
+              "instruments": [],
+              "verification_status": "pending",
+              "confidence": None,
+              "tags": ["ci-dry-run"],
+          }
+          store = NewsStore("data/news-dry-run.sqlite")
+          try:
+              result = store.save_events([event])
+              if result["inserted"] != 1:
+                  raise SystemExit(f"Expected one synthetic event insertion, got {result}")
+          finally:
+              store.close()
+          PY
+      - name: Execute the real review command against synthetic data
+        run: |
+          python -m smart_news.review \
+            --database "$SMART_NEWS_DATABASE" \
+            --event-id "ci-dry-run-event" \
+            --decision "verified" \
+            --reviewer "github-actions-dry-run" \
+            --reason "Automated workflow validation using synthetic fixture only." \
+            --evidence-urls "$EVIDENCE_URLS"
+      - name: Export verified-only and pending queue fixtures
+        run: |
+          python -m smart_news.export_verified --database "$SMART_NEWS_DATABASE" --output data/dry-run-verified.json
+          python -m smart_news.export_queue --database "$SMART_NEWS_DATABASE" --output data/dry-run-pending.json
+      - name: Assert isolated review result and no pending leakage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          verified = json.loads(Path("data/dry-run-verified.json").read_text(encoding="utf-8"))
+          pending = json.loads(Path("data/dry-run-pending.json").read_text(encoding="utf-8"))
+          if len(verified) != 1 or verified[0].get("event_id") != "ci-dry-run-event":
+              raise SystemExit("Synthetic verified export did not contain exactly the reviewed fixture.")
+          if pending:
+              raise SystemExit("Synthetic pending queue should be empty after the review.")
+          print("Isolated synthetic manual-review dry run passed; no real news record was touched.")
+          PY
