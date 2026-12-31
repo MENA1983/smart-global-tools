@@ -146,7 +146,7 @@ jobs:
               raise SystemExit("Invalid GitHub run or artifact identifier; dispatch stopped.")
 
           payload = {
-              "ref": "main",
+              "ref": "fix/smart-news-intake-fail-closed",
               "inputs": {
                   "source_repo": "MENA1983/smart-global-tools",
                   "run_id": run_id,
