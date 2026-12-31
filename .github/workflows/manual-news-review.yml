@@ -1,9 +1,18 @@
-name: manual-news-review
+name: Manual Smart news review
 
 on:
   push:
     branches:
       - "diagnostic/manual-news-review-ci"
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/review.py"
+      - "src/smart_news/store.py"
+      - "src/smart_news/export_verified.py"
+      - "src/smart_news/export_queue.py"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
+  pull_request:
     paths:
       - ".github/workflows/manual-news-review.yml"
       - "src/smart_news/review.py"
@@ -37,9 +46,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.event_name == 'workflow_dispatch' && 'smart-news-database' || 'smart-news-review-validation' }}
+  cancel-in-progress: false
+
 jobs:
   validate-review-path:
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -117,12 +130,65 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Upload verified-only bridge artifact
+        id: verified_export
         uses: actions/upload-artifact@v4
         with:
           name: smart-verified-${{ github.run_id }}
           path: data/verified-events.json
           if-no-files-found: error
           retention-days: 14
+      - name: Dispatch verified-only export to Mina Trading Lab
+        if: ${{ env.MINA_TRADING_ACTIONS_TOKEN != '' }}
+        env:
+          MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
+          ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          token = os.environ["MINA_TRADING_ACTIONS_TOKEN"]
+          run_id = os.environ["RUN_ID"]
+          artifact_id = os.environ["ARTIFACT_ID"]
+          if not re.fullmatch(r"[0-9]+", run_id) or not re.fullmatch(r"[0-9]+", artifact_id):
+              raise SystemExit("Invalid GitHub run or artifact identifier; dispatch stopped.")
+
+          payload = {
+              "ref": "main",
+              "inputs": {
+                  "source_repo": "MENA1983/smart-global-tools",
+                  "run_id": run_id,
+                  "artifact_id": artifact_id,
+              },
+          }
+          request = urllib.request.Request(
+              "https://api.github.com/repos/MENA1983/Mina-Trading-Lab/actions/workflows/smart-news-intake.yml/dispatches",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": f"Bearer {token}",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "Content-Type": "application/json",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  if response.status != 204:
+                      raise SystemExit(f"GitHub dispatch returned unexpected HTTP {response.status}.")
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f"GitHub dispatch failed with HTTP {exc.code}; token value was not logged.") from None
+          print("Verified-only artifact dispatch accepted by Mina-Trading-Lab.")
+          PY
+      - name: Report bridge dispatch is not configured
+        if: ${{ env.MINA_TRADING_ACTIONS_TOKEN == '' }}
+        run: echo "Cross-repository dispatch skipped: MINA_TRADING_ACTIONS_TOKEN is not configured."
+        env:
+          MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
       - name: Save updated best-effort archive
         uses: actions/cache/save@v4
         with:
