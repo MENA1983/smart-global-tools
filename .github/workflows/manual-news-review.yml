@@ -1,4 +1,4 @@
-name: Manual Smart news review
+name: manual-news-review
 
 on:
   workflow_dispatch:
@@ -22,7 +22,17 @@ on:
         description: "Evidence URLs, one HTTPS URL per line. Verified requires the original article plus an independent registrable domain."
         required: true
         type: string
-
+  push:
+    branches:
+      - "diagnostic/manual-news-review-ci"
+    paths:
+      - ".github/workflows/manual-news-review.yml"
+      - "src/smart_news/review.py"
+      - "src/smart_news/store.py"
+      - "src/smart_news/export_verified.py"
+      - "src/smart_news/export_queue.py"
+      - "tests/test_news_store.py"
+      - "tests/test_export_queue.py"
   pull_request:
     paths:
       - ".github/workflows/manual-news-review.yml"
@@ -36,13 +46,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ${{ github.event_name == 'workflow_dispatch' && 'smart-news-database' || 'smart-news-review-validation' }}
-  cancel-in-progress: false
-
 jobs:
   validate-review-path:
-    if: github.event_name == 'pull_request'
+    if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -53,6 +59,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile review modules
+        env:
+          PYTHONPATH: src
         run: python -m compileall -q src/smart_news
       - name: Test review storage and audit trail
         env:
@@ -64,9 +72,12 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_export_queue.py' -v
 
   manual-review:
-    if: github.event_name == 'workflow_dispatch'
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+      SMART_NEWS_DATABASE: data/news.sqlite
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -83,13 +94,11 @@ jobs:
             smart-news-archive-
       - name: Record explicit human review decision
         env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
-          EVENT_ID: ${{ inputs.event_id }}
-          DECISION: ${{ inputs.decision }}
+          EVENT_ID: ${{ github.event.inputs.event_id }}
+          DECISION: ${{ github.event.inputs.decision }}
           REVIEWER: ${{ github.actor }}
-          REVIEW_REASON: ${{ inputs.reason }}
-          EVIDENCE_URLS: ${{ inputs.evidence_urls }}
+          REVIEW_REASON: ${{ github.event.inputs.reason }}
+          EVIDENCE_URLS: ${{ github.event.inputs.evidence_urls }}
         run: |
           python -m smart_news.review \
             --database "$SMART_NEWS_DATABASE" \
@@ -99,14 +108,8 @@ jobs:
             --reason "$REVIEW_REASON" \
             --evidence-urls "$EVIDENCE_URLS"
       - name: Export verified events only
-        env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
         run: python -m smart_news.export_verified --database data/news.sqlite --output data/verified-events.json
       - name: Export remaining pending review queue
-        env:
-          PYTHONPATH: src
-          SMART_NEWS_DATABASE: data/news.sqlite
         run: python -m smart_news.export_queue --database data/news.sqlite --output data/pending-review-queue.json
       - name: Upload reviewed archive and pending queue
         uses: actions/upload-artifact@v4
@@ -126,10 +129,10 @@ jobs:
           if-no-files-found: error
           retention-days: 14
       - name: Dispatch verified-only export to Mina Trading Lab
-        if: env.MINA_TRADING_ACTIONS_TOKEN != ''
+        if: ${{ env.MINA_TRADING_ACTIONS_TOKEN != '' }}
         env:
           MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
-          ARTIFACT_ID: ${{ steps.verified_export.outputs.artifact-id }}
+          ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
           RUN_ID: ${{ github.run_id }}
         run: |
           python - <<'PY'
@@ -173,8 +176,8 @@ jobs:
           print("Verified-only artifact dispatch accepted by Mina-Trading-Lab.")
           PY
       - name: Report bridge dispatch is not configured
-        if: env.MINA_TRADING_ACTIONS_TOKEN == ''
-        run: echo "Cross-repository dispatch skipped: add the MINA_TRADING_ACTIONS_TOKEN Actions secret to enable it."
+        if: ${{ env.MINA_TRADING_ACTIONS_TOKEN == '' }}
+        run: echo "Cross-repository dispatch skipped: MINA_TRADING_ACTIONS_TOKEN is not configured."
         env:
           MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
       - name: Save updated best-effort archive
