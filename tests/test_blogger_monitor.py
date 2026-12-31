@@ -69,6 +69,26 @@ class BloggerMonitorTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             blogger_monitor.inspect_page(blogger_monitor.PAGE_URLS[0])
 
+    def test_redirect_handler_allows_only_same_host_https(self):
+        from urllib.error import HTTPError
+        from urllib.request import Request
+
+        handler = blogger_monitor._SameHostHTTPSRedirectHandler(blogger_monitor.BLOG_HOST)
+        request = Request(f"https://{blogger_monitor.BLOG_HOST}/original")
+        allowed = handler.redirect_request(
+            request, None, 301, "Moved", {}, f"https://{blogger_monitor.BLOG_HOST}/new"
+        )
+        self.assertIsNotNone(allowed)
+
+        for target in (
+            "https://evil.example/redirect",
+            f"http://{blogger_monitor.BLOG_HOST}/insecure",
+            f"https://{blogger_monitor.BLOG_HOST}:8443/other-port",
+        ):
+            with self.subTest(target=target):
+                with self.assertRaises(HTTPError):
+                    handler.redirect_request(request, None, 302, "Found", {}, target)
+
 
 if __name__ == "__main__":
     unittest.main()
