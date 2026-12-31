@@ -71,6 +71,10 @@ class MetadataParser(HTMLParser):
         }
 
 
+class RedirectPolicyError(RuntimeError):
+    """A public endpoint attempted to redirect outside the approved Blogger host."""
+
+
 class _SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
     """Reject redirects before the monitor contacts a different host or port."""
 
@@ -109,7 +113,7 @@ def _fetch(url: str, max_bytes: int) -> tuple[int, float, bytes, str]:
                 target_host = urlsplit(location).hostname or "invalid"
             except ValueError:
                 target_host = "invalid"
-            raise RuntimeError(
+            raise RedirectPolicyError(
                 f"{url}: redirect_rejected_by_approved_blog_host (target_host={target_host})"
             ) from None
         body = exc.read(min(max_bytes, 512_000))
@@ -246,10 +250,14 @@ def build_report() -> dict:
     for url in PAGE_URLS:
         try:
             pages.append(inspect_page(url))
+        except RedirectPolicyError as exc:
+            pages.append({"url": url, "health_state": "inconclusive", "failures": [], "warnings": [str(exc)]})
         except RuntimeError as exc:
             pages.append({"url": url, "health_state": "unhealthy", "failures": [str(exc)], "warnings": []})
     try:
         feed = inspect_posts_feed()
+    except RedirectPolicyError as exc:
+        feed = {"url": FEED_URL, "health_state": "inconclusive", "post_count": 0, "posts": [], "failures": [], "warnings": [str(exc)]}
     except (RuntimeError, ET.ParseError) as exc:
         feed = {"url": FEED_URL, "health_state": "unhealthy", "post_count": 0, "posts": [], "failures": [str(exc)], "warnings": []}
     unhealthy = any(page.get("health_state") == "unhealthy" for page in pages) or feed.get("health_state") == "unhealthy"
