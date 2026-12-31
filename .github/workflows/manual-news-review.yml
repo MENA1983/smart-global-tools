@@ -76,8 +76,6 @@ jobs:
     env:
       PYTHONPATH: src
       SMART_NEWS_DATABASE: data/news.sqlite
-      MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
-      FACTORY_ACTIONS_TOKEN: ${{ secrets.FACTORY_ACTIONS_TOKEN }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -130,6 +128,7 @@ jobs:
           retention-days: 14
       - name: Dispatch verified-only export to Mina Trading Lab when configured
         env:
+          MINA_TRADING_ACTIONS_TOKEN: ${{ secrets.MINA_TRADING_ACTIONS_TOKEN }}
           ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
           RUN_ID: ${{ github.run_id }}
         run: |
@@ -179,6 +178,7 @@ jobs:
           PY
       - name: Dispatch verified-only artifact to private Factory inbox when configured
         env:
+          FACTORY_ACTIONS_TOKEN: ${{ secrets.FACTORY_ACTIONS_TOKEN }}
           ARTIFACT_ID: ${{ steps.verified_export.outputs['artifact-id'] }}
           RUN_ID: ${{ github.run_id }}
         run: |
